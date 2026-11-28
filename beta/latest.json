@@ -1,8 +1,8 @@
 {
-  "version": "0.6.7",
-  "url": "https://raw.githubusercontent.com/RP-AudioSystems/rp-firmware/main/bins/schermschakelaar-0.6.7.bin",
-  "notes": "Feestje na een update!",
-  "date": "2026-11-25",
-  "size": 1445968,
-  "sha256": "5c952a2453aa0688a37acc08bb7828c3dd2b4bd1d6791abb3688c9de9c770910"
+  "version": "0.8.1",
+  "url": "https://rpproducts.nl/bins/schermschakelaar-0.8.1.bin",
+  "notes": "",
+  "date": "2026-11-28",
+  "size": 1457344,
+  "sha256": "e7194069691caff7457a03889bc365b0e1cbb4105e089e4a1a95f252e29e4a27"
 }
