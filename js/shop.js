@@ -162,10 +162,28 @@
       .catch(() => { $('pay-msg').textContent = 'De shop is nu niet bereikbaar. Probeer het later nog eens.'; });
   }
 
-  // ---------- bedankt ----------
+  // ---------- bedankt: echte status opvragen ----------
   if (root.dataset.page === 'thanks') {
     const ref = new URLSearchParams(location.search).get('bestelling') || '';
-    $('ref').textContent = /^RP-[A-Z0-9]+$/.test(ref) ? ref : 'onbekend';
-    try { localStorage.removeItem(KEY); } catch { /* niets */ }
+    const ok = /^RP-\d{4,7}-[A-Z]{2}$/.test(ref);
+    $('ref').textContent = ok ? ref : '';
+    const showState = (s) => ['wait', 'paid', 'open', 'failed'].forEach((k) => { $('st-' + k).hidden = k !== s; });
+    if (!ok) { showState('failed'); return; }
+    let tries = 0;
+    const check = async () => {
+      tries++;
+      try {
+        const r = await fetch(API + '/api/order?ref=' + encodeURIComponent(ref));
+        const d = await r.json();
+        if (d.status === 'paid' || d.status === 'authorized') {
+          showState('paid');
+          try { localStorage.removeItem(KEY); } catch { /* niets */ }
+          return;
+        }
+        if (['canceled', 'expired', 'failed'].includes(d.status)) { showState('failed'); return; }
+      } catch { /* even later opnieuw */ }
+      if (tries < 10) setTimeout(check, 3000); else showState('open');
+    };
+    check();
   }
 })();

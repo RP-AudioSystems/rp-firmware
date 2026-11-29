@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bedankt voor je bestelling · RP Products</title>
-<meta name="description" content="Bedankt voor je bestelling bij RP Products.">
+<title>Je bestelling · RP Products</title>
+<meta name="description" content="Je bestelling bij RP Products.">
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; script-src 'self'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; script-src 'self'; connect-src https://rp-shop.solitary-hall-4588.workers.dev; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="/css/site.css">
 </head>
@@ -21,11 +21,26 @@
 </div></header>
 <main>
 
-<section class="band"><div class="wrap" id="shop" data-page="thanks">
-  <span class="tag">Bestelling</span>
-  <h1>Bedankt voor je bestelling!</h1>
-  <p class="lead mut">Je bestelnummer is <b id="ref">…</b>. Je krijgt een bevestiging per e-mail zodra de betaling binnen is. Vragen? Mail naar <a href="mailto:info@rpproducts.nl">info@rpproducts.nl</a>.</p>
-  <p><a class="btn" href="/handleiding">Alvast de handleiding lezen</a></p>
+<section class="band"><div class="wrap" id="shop" data-page="thanks" data-api="https://rp-shop.solitary-hall-4588.workers.dev">
+  <span class="tag">Bestelling <span id="ref">…</span></span>
+  <div id="st-wait">
+    <h1>Even geduld…</h1>
+    <p class="lead mut">We controleren je betaling bij Mollie.</p>
+  </div>
+  <div id="st-paid" hidden>
+    <h1>Bedankt voor je bestelling!</h1>
+    <p class="lead mut">Je betaling is gelukt. Je krijgt een bevestiging per e-mail. Vragen? Mail naar <a href="mailto:info@rpproducts.nl">info@rpproducts.nl</a> en noem je bestelnummer.</p>
+    <p><a class="btn" href="/handleiding">Alvast de handleiding lezen</a></p>
+  </div>
+  <div id="st-open" hidden>
+    <h1>Je betaling wordt nog verwerkt</h1>
+    <p class="lead mut">Dat duurt soms even. Je krijgt een e-mail zodra de betaling binnen is. Je hoeft niets opnieuw te doen.</p>
+  </div>
+  <div id="st-failed" hidden>
+    <h1>De betaling is niet gelukt</h1>
+    <p class="lead mut">Er is niets afgeschreven. Je winkelwagen staat nog klaar, dus je kunt het gewoon opnieuw proberen.</p>
+    <p><a class="btn" href="/afrekenen">Opnieuw afrekenen</a></p>
+  </div>
 </div></section>
 <script src="/js/shop.js" defer></script>
 
