@@ -110,7 +110,7 @@
       const ready = data.products.schermschakelaar.price > 0;
       $('pay').disabled = !ready || !$('agree').checked;
       const m = form.querySelector('input[name=method]:checked');
-      $('pay').textContent = 'Betalen met ' + (m ? m.parentElement.textContent.trim() : 'iDEAL');
+      $('pay').textContent = 'Bestellen en betalen met ' + (m ? m.parentElement.textContent.trim() : 'iDEAL');
       if (!ready) $('pay-msg').textContent = 'Bestellen kan zodra de prijzen bekend zijn.';
     };
 
