@@ -112,6 +112,16 @@
       const m = form.querySelector('input[name=method]:checked');
       $('pay').textContent = 'Bestellen en betalen met ' + (m ? m.parentElement.textContent.trim() : 'iDEAL');
       if (!ready) $('pay-msg').textContent = 'Bestellen kan zodra de prijzen bekend zijn.';
+      // Levertijd vóór het bestellen: op voorraad, of op bestelling gemaakt.
+      const want = cart.items.filter((it) => it.product === 'schermschakelaar').reduce((n, it) => n + it.qty, 0);
+      const have = data.products.schermschakelaar.stock || 0;
+      const st = $('co-stock');
+      if (st && ready) {
+        st.className = 'stock ' + (want <= have ? 'in' : 'mto');
+        st.textContent = want <= have
+          ? '● Op voorraad, binnen 1 tot 3 werkdagen verzonden'
+          : `● Wordt gemaakt op bestelling, levertijd ongeveer ${data.leadTime}`;
+      }
     };
 
     // Straat en plaats via de postcode (PDOK, de adresservice van de overheid). Alleen voor Nederland.
