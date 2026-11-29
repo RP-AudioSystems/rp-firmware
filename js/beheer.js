@@ -43,7 +43,7 @@
 
   function orderHtml(o) {
     const what = o.items.map((it) => `${it.qty}× ${it.product === 'schermschakelaar' ? 'Schermschakelaar' : it.product}`).join(', ');
-    const tags = (o.mto ? '<span class="badge">Op bestelling maken</span>' : '') + (o.install ? '<span class="badge">Installatie</span>' : '');
+    const tags = (o.mto ? '<span class="badge">Op bestelling maken</span>' : '') + (o.install ? '<span class="badge">Installatie</span>' : '') + (o.withdrawn ? `<span class="badge wd">Herroepen ${esc(when(o.withdrawn))}</span>` : '');
     const ship = o.track
       ? `<p class="ok">Verzonden ${esc(when(o.shipped))} · ${esc(o.track)}</p>`
       : `<form class="ship" data-ref="${esc(o.ref)}"><input name="code" placeholder="DHL-code" autocomplete="off" required><button class="btn" type="submit">Verzonden</button></form><p class="small mut" data-msg></p>`;

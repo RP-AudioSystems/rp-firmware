@@ -233,3 +233,4 @@ label.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--cyanT
 .themebtn .i-sun{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .themebtn .i-sun{display:block}:root:not([data-theme=light]) .themebtn .i-moon{display:none}}
 :root[data-theme=dark] .themebtn .i-sun{display:block}:root[data-theme=dark] .themebtn .i-moon{display:none}
+.badge.wd{background:#e5484d;color:#fff}

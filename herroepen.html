@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bestelling herroepen · RP Products</title>
+<meta name="description" content="Je bestelling bij RP Products herroepen binnen de bedenktijd.">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; script-src 'self'; connect-src https://rp-shop.solitary-hall-4588.workers.dev; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/theme.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="RP Products, naar de homepagina">
+    <img class="logo-z" src="/img/rp-logo.png" alt="" width="49" height="34">
+    <img class="logo-w" src="/img/rp-logo-wit.png" alt="" width="49" height="34">
+    <span>RP Products</span></a>
+  <button type="button" id="theme" class="themebtn" hidden title="Licht of donker"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+  <nav aria-label="Hoofdmenu"><a href="/">Home</a><a href="/schermschakelaar">Schermschakelaar</a><a href="/smart-home">Smart home</a><a href="/handleiding">Handleiding</a><a href="/car-audio">Car audio</a><a href="/support">Hulp</a><a href="/contact">Contact</a></nav>
+</div></header>
+<main>
+
+<section class="band"><div class="wrap narrow" id="wd" data-api="https://rp-shop.solitary-hall-4588.workers.dev">
+  <span class="tag">Bedenktijd</span>
+  <h1>Hier de overeenkomst herroepen</h1>
+  <p class="lead mut">Spijt van je bestelling? Binnen 14 dagen na ontvangst mag je zonder reden van je aankoop afzien. Dat kan ook al voordat je pakket er is. Vul je gegevens in en bevestig.</p>
+  <form id="wd-form" class="card" novalidate>
+    <div class="fields one">
+      <label>Bestelnummer<input id="wd-ref" placeholder="RP-1001-AB" autocomplete="off" required></label>
+      <label>Je naam<input id="wd-name" autocomplete="name" required></label>
+      <label>E-mailadres voor de bevestiging<input id="wd-email" type="email" autocomplete="email" required></label>
+    </div>
+    <button type="submit" class="btn big" id="wd-go">Herroeping bevestigen</button>
+    <p class="small mut" id="wd-msg"></p>
+  </form>
+  <div id="wd-done" class="card" hidden>
+    <h2>Je herroeping is ontvangen</h2>
+    <p>We hebben je melding ontvangen op <b id="wd-when"></b> voor bestelling <b id="wd-ref-done"></b>. Je krijgt hiervan een bevestiging per e-mail.</p>
+    <p>Heb je het product al ontvangen? Stuur het binnen 14 dagen compleet terug naar Achterstraat 4, 9693 CX Bad Nieuweschans. Je krijgt je geld binnen 14 dagen terug; we mogen wachten tot het product bij ons binnen is.</p>
+  </div>
+  <p class="small mut mt">Liever per e-mail? Dat mag ook: mail naar <a href="mailto:info@rpproducts.nl">info@rpproducts.nl</a> met je bestelnummer. Zie ook <a href="/voorwaarden">onze voorwaarden</a>.</p>
+</div></section>
+<script src="/js/herroepen.js" defer></script>
+
+</main>
+<footer><div class="wrap">
+  <div><h3>RP Products</h3><p class="small">Slimme producten voor je smart home, ontworpen en gebouwd in Nederland. RP Products is een merk van RP AudioSystems: car audio, multimedia, navigatie en bluetooth.</p></div>
+  <div><h3>Pagina's</h3><ul>
+    <li><a href="/schermschakelaar">Schermschakelaar</a></li>
+    <li><a href="/smart-home">Smart home</a></li>
+    <li><a href="/handleiding">Handleiding</a></li>
+    <li><a href="/support">Hulp &amp; vragen</a></li>
+    <li><a href="/car-audio">Car audio &amp; inbouw</a></li>
+    <li><a href="/privacy">Privacybeleid</a></li>
+    <li><a href="/voorwaarden">Algemene voorwaarden</a></li>
+    <li><a href="/herroepen">Bestelling herroepen</a></li></ul></div>
+  <div><h3>Contact</h3><ul>
+    <li><a href="mailto:info@rpproducts.nl">info@rpproducts.nl</a></li>
+    <li>KvK 74958119</li><li>btw-id NL002239610B86</li></ul></div>
+</div>
+<div class="wrap bottom">© 2026 RP AudioSystems · RP Products is een merk van RP AudioSystems</div>
+</footer>
+</body>
+</html>

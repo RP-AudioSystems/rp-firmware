@@ -177,6 +177,7 @@
     const ref = new URLSearchParams(location.search).get('bestelling') || '';
     const ok = /^RP-\d{4,7}-[A-Z]{2}$/.test(ref);
     $('ref').textContent = ok ? ref : '';
+    if (ok && $('wd-link')) $('wd-link').href += '?bestelling=' + encodeURIComponent(ref);
     const showState = (s) => ['wait', 'paid', 'open', 'failed'].forEach((k) => { $('st-' + k).hidden = k !== s; });
     if (!ok) { showState('failed'); return; }
     let tries = 0;
