@@ -47,7 +47,7 @@
     const ship = o.track
       ? `<p class="ok">Verzonden ${esc(when(o.shipped))} · ${esc(o.track)}</p>`
       : `<form class="ship" data-ref="${esc(o.ref)}"><input name="code" placeholder="DHL-code" autocomplete="off" required><button class="btn" type="submit">Verzonden</button></form><p class="small mut" data-msg></p>`;
-    return `<div class="order"><div class="top"><b>${esc(o.ref)}</b><span>${esc(euro(o.total))}</span></div><div class="meta">${esc(o.name)} · ${esc(when(o.created))}<br>${esc(what)}${tags}</div>${ship}</div>`;
+    return `<div class="order"><div class="ohead"><b>${esc(o.ref)}</b><span>${esc(euro(o.total))}</span></div><div class="meta">${esc(o.name)} · ${esc(when(o.created))}<br>${esc(what)}${tags}</div>${ship}</div>`;
   }
 
   async function loadOrders() {
