@@ -208,3 +208,17 @@ label.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--cyanT
 #beheer form{display:flex;flex-direction:column;gap:14px;margin-top:20px}
 .linkbtn{background:none;border:0;padding:0;color:var(--cyanT);text-decoration:underline;cursor:pointer;font:inherit}
 [hidden]{display:none!important}
+/* beheer: bestellingen en voorraad */
+#orders{margin-top:18px}
+.order{border-top:1px solid var(--line);padding:14px 0}
+.order:first-child{border-top:0}
+.order .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+.order .meta{color:var(--mut);font-size:13px;margin:2px 0 8px}
+.order .ship{display:flex;gap:8px;flex-wrap:wrap}
+.order .ship input{flex:1;min-width:160px;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink);text-transform:uppercase}
+.order .ship .btn{height:42px;padding:0 16px}
+.order .ok{color:var(--cyanT);font-size:14px}
+.badge{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;background:var(--amber);color:#0b0c0f;margin-left:6px}
+.stock{font-size:14px;margin:6px 0 0}
+.stock.in{color:#1f9d55}
+.stock.mto{color:var(--mut)}

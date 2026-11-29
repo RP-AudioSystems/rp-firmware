@@ -11,8 +11,8 @@
   const nl = (n) => String(n ?? 0).replace('.', ',');
   const num = (s) => Number(String(s).trim().replace(/\s/g, '').replace(',', '.'));
 
-  async function call(body) {
-    const r = await fetch(API + '/api/admin/prices', {
+  async function call(body, path = '/api/admin/prices') {
+    const r = await fetch(API + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pw },
       body: JSON.stringify(body),
@@ -28,16 +28,61 @@
     $('p-nl').value = nl(d.shipping.NL);
     $('p-be').value = nl(d.shipping.BE);
     $('p-lu').value = nl(d.shipping.LU);
+    $('s-schakelaar').value = String(d.products.schermschakelaar.stock ?? 0);
+    $('lead').value = d.leadTime || '';
     $('updated').textContent = d.updated ? new Date(d.updated).toLocaleString('nl-NL') : 'nog nooit';
     $('login').hidden = true;
     $('prices').hidden = false;
+    $('orders').hidden = false;
   }
+
+  // ---------- bestellingen ----------
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const euro = (n) => '€ ' + (Number(n) || 0).toFixed(2).replace('.', ',');
+  const when = (iso) => (iso ? new Date(iso).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' }) : '');
+
+  function orderHtml(o) {
+    const what = o.items.map((it) => `${it.qty}× ${it.product === 'schermschakelaar' ? 'Schermschakelaar' : it.product}`).join(', ');
+    const tags = (o.mto ? '<span class="badge">Op bestelling maken</span>' : '') + (o.install ? '<span class="badge">Installatie</span>' : '');
+    const ship = o.track
+      ? `<p class="ok">Verzonden ${esc(when(o.shipped))} · ${esc(o.track)}</p>`
+      : `<form class="ship" data-ref="${esc(o.ref)}"><input name="code" placeholder="DHL-code" autocomplete="off" required><button class="btn" type="submit">Verzonden</button></form><p class="small mut" data-msg></p>`;
+    return `<div class="order"><div class="top"><b>${esc(o.ref)}</b><span>${esc(euro(o.total))}</span></div><div class="meta">${esc(o.name)} · ${esc(when(o.created))}<br>${esc(what)}${tags}</div>${ship}</div>`;
+  }
+
+  async function loadOrders() {
+    try {
+      const d = await call({}, '/api/admin/orders');
+      $('order-list').innerHTML = d.orders.length ? d.orders.map(orderHtml).join('') : '<p class="mut small">Nog geen betaalde bestellingen.</p>';
+    } catch (e) {
+      $('order-list').innerHTML = `<p class="mut small">${esc(e.message)}</p>`;
+    }
+  }
+
+  $('order-list').addEventListener('submit', async (ev) => {
+    const f = ev.target.closest('form.ship');
+    if (!f) return;
+    ev.preventDefault();
+    const code = f.code.value.replace(/\s/g, '').toUpperCase();
+    const msg = f.nextElementSibling;
+    if (!confirm(`Track & trace ${code} versturen naar de klant van ${f.dataset.ref}?`)) return;
+    msg.textContent = 'Versturen…';
+    f.querySelector('button').disabled = true;
+    try {
+      await call({ ref: f.dataset.ref, code }, '/api/admin/ship');
+      await loadOrders();
+    } catch (e) {
+      msg.textContent = e.message;
+      f.querySelector('button').disabled = false;
+    }
+  });
 
   async function login() {
     $('login-msg').textContent = 'Bezig…';
     try {
       fill(await call({ check: true }));
       try { sessionStorage.setItem(KEY, pw); } catch { /* niets */ }
+      loadOrders();
       $('login-msg').textContent = '';
     } catch (e) {
       pw = '';
@@ -53,22 +98,25 @@
       products: { schermschakelaar: num($('p-schakelaar').value) },
       install: num($('p-install').value),
       shipping: { NL: num($('p-nl').value), BE: num($('p-be').value), LU: num($('p-lu').value) },
+      stock: { schermschakelaar: Math.trunc(num($('s-schakelaar').value)) },
+      leadTime: $('lead').value.trim(),
     };
+    if (!(v.stock.schermschakelaar >= 0)) { $('save-msg').textContent = 'Vul bij voorraad een aantal in, bijvoorbeeld 0 of 5.'; return; }
     const all = [v.products.schermschakelaar, v.install, v.shipping.NL, v.shipping.BE, v.shipping.LU];
     if (all.some((n) => !Number.isFinite(n) || n < 0)) { $('save-msg').textContent = 'Vul overal een bedrag in, bijvoorbeeld 149,95 of 0.'; return; }
     $('save-msg').textContent = 'Opslaan…';
     try {
       fill(await call(v));
-      $('save-msg').textContent = 'Opgeslagen. De shop toont de nieuwe prijzen meteen.';
+      $('save-msg').textContent = 'Opgeslagen. De shop toont het meteen.';
     } catch (e) {
       $('save-msg').textContent = e.message;
-      if (e.status === 401) { $('prices').hidden = true; $('login').hidden = false; }
+      if (e.status === 401) { $('prices').hidden = true; $('orders').hidden = true; $('login').hidden = false; }
     }
   });
   $('logout').addEventListener('click', () => {
     pw = '';
     try { sessionStorage.removeItem(KEY); } catch { /* niets */ }
-    $('prices').hidden = true; $('login').hidden = false;
+    $('prices').hidden = true; $('orders').hidden = true; $('login').hidden = false;
   });
   if (pw) login();
 })();

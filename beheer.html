@@ -41,10 +41,21 @@
       <label>Verzending België<input id="p-be" inputmode="decimal" required></label>
       <label>Verzending Luxemburg<input id="p-lu" inputmode="decimal" required></label>
     </div>
+    <h2>Voorraad</h2>
+    <p class="small mut">Aantal kant-en-klaar op de plank. Bij 0 toont de shop "Wordt gemaakt op bestelling" met de levertijd hieronder. Na elke betaalde bestelling telt de voorraad vanzelf af.</p>
+    <div class="fields">
+      <label>Schermschakelaar op voorraad<input id="s-schakelaar" inputmode="numeric" required></label>
+      <label>Levertijd bij maken op bestelling<input id="lead" maxlength="40" placeholder="2 tot 3 weken" required></label>
+    </div>
     <button type="submit" class="btn big">Opslaan</button>
     <p class="small mut" id="save-msg"></p>
     <p class="small"><button type="button" class="linkbtn" id="logout">Uitloggen</button></p>
   </form>
+  <section id="orders" class="card" hidden>
+    <h2>Bestellingen</h2>
+    <p class="small mut">Betaalde bestellingen, nieuwste bovenaan. Vul de DHL-code in en klik op Verzonden: de klant krijgt meteen een mail met track &amp; trace.</p>
+    <div id="order-list"><p class="mut small">Laden…</p></div>
+  </section>
 </div></section>
 <script src="/js/beheer.js" defer></script>
 

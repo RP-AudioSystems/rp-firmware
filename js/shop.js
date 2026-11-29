@@ -30,6 +30,15 @@
       el.addEventListener('change', () => { color = el.value; show(); }));
     root.querySelectorAll('.qbtn').forEach((b) =>
       b.addEventListener('click', () => { qty = Math.min(9, Math.max(1, qty + Number(b.dataset.step))); show(); }));
+    // Op voorraad, of op bestelling gemaakt als je er meer wilt dan er liggen.
+    const stockLine = () => {
+      if (!data || !(data.products.schermschakelaar.price > 0)) return;
+      const n = data.products.schermschakelaar.stock || 0;
+      const el = $('stock');
+      if (qty <= n) { el.className = 'stock in'; el.textContent = '● Op voorraad, binnen 1 tot 3 werkdagen verzonden'; }
+      else { el.className = 'stock mto'; el.textContent = `● Wordt gemaakt op bestelling, levertijd ongeveer ${data.leadTime}`; }
+    };
+    root.querySelectorAll('.qbtn').forEach((b) => b.addEventListener('click', () => stockLine()));
     $('add').addEventListener('click', () => {
       save({ items: [{ product: 'schermschakelaar', color, qty }], install: $('install').checked });
       location.href = './afrekenen' + (location.pathname.endsWith('.html') ? '.html' : '');
@@ -45,6 +54,7 @@
         $('shop-msg').textContent = 'Bestellen kan zodra de schakelaar verkrijgbaar is.';
       }
       $('install-price').textContent = d.install.price > 0 ? '+ ' + euro(d.install.price) : '';
+      stockLine();
     }).catch(() => { $('price').textContent = 'Prijs nu niet beschikbaar'; });
     show();
   }
