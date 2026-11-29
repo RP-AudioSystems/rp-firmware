@@ -6,7 +6,7 @@
     const halo = q('.halo'), rays = q('.rays'), clk = q('.clk');
     const lit = q('.lit'), dark = q('.dark'), wdark = q('.wdark'), spill = q('.spill'), touch = q('.touch'), pdark = q('.pdark');
     const keys = [...d.querySelectorAll('.press')];
-    const keyPos = [[74, 165], [190, 165], [306, 165]];   // midden van de toetsen, in schakelaar-coördinaten
+    const keyPos = [[76, 165], [190, 165], [304, 165]];   // midden van de toetsen, in schakelaar-coördinaten
     let b = 1;
     const set = () => {
       const on = !d.classList.contains('off'), v = on ? b : 0;
