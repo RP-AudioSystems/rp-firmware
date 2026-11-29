@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beheer · RP Products</title>
+<meta name="description" content="Beheer van de webshop.">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; script-src 'self'; connect-src https://rp-shop.solitary-hall-4588.workers.dev; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="RP Products, naar de homepagina">
+    <img class="logo-z" src="/img/rp-logo.png" alt="" width="49" height="34">
+    <img class="logo-w" src="/img/rp-logo-wit.png" alt="" width="49" height="34">
+    <span>RP Products</span></a>
+  <nav aria-label="Hoofdmenu"><a href="/">Home</a><a href="/schermschakelaar">Schermschakelaar</a><a href="/smart-home">Smart home</a><a href="/handleiding">Handleiding</a><a href="/car-audio">Car audio</a><a href="/support">Hulp</a><a href="/contact">Contact</a></nav>
+</div></header>
+<main>
+
+<section class="band"><div class="wrap narrow" id="beheer" data-api="https://rp-shop.solitary-hall-4588.workers.dev">
+  <span class="tag">Alleen voor RP AudioSystems</span>
+  <h1>Beheer webshop</h1>
+  <form id="login" class="card" novalidate>
+    <div class="fields one">
+      <label>Beheerwachtwoord<input type="password" id="pw" autocomplete="current-password" required></label>
+    </div>
+    <button type="submit" class="btn big">Inloggen</button>
+    <p class="small mut" id="login-msg"></p>
+  </form>
+  <form id="prices" class="card" hidden novalidate>
+    <h2>Prijzen (in euro, inclusief btw)</h2>
+    <p class="small mut">0 betekent: nog niet te koop. Laatst gewijzigd: <span id="updated">nog nooit</span>.</p>
+    <div class="fields">
+      <label>Schermschakelaar<input id="p-schakelaar" inputmode="decimal" required></label>
+      <label>Installatie (alleen NL)<input id="p-install" inputmode="decimal" required></label>
+      <label>Verzending Nederland<input id="p-nl" inputmode="decimal" required></label>
+      <label>Verzending België<input id="p-be" inputmode="decimal" required></label>
+      <label>Verzending Luxemburg<input id="p-lu" inputmode="decimal" required></label>
+    </div>
+    <button type="submit" class="btn big">Opslaan</button>
+    <p class="small mut" id="save-msg"></p>
+    <p class="small"><button type="button" class="linkbtn" id="logout">Uitloggen</button></p>
+  </form>
+</div></section>
+<script src="/js/beheer.js" defer></script>
+
+</main>
+<footer><div class="wrap">
+  <div><h3>RP Products</h3><p class="small">Slimme producten voor je smart home, ontworpen en gebouwd in Nederland. RP Products is een merk van RP AudioSystems: car audio, multimedia, navigatie en bluetooth.</p></div>
+  <div><h3>Pagina's</h3><ul>
+    <li><a href="/schermschakelaar">Schermschakelaar</a></li>
+    <li><a href="/smart-home">Smart home</a></li>
+    <li><a href="/handleiding">Handleiding</a></li>
+    <li><a href="/support">Hulp &amp; vragen</a></li>
+    <li><a href="/car-audio">Car audio &amp; inbouw</a></li>
+    <li><a href="/privacy">Privacybeleid</a></li>
+    <li><a href="/voorwaarden">Algemene voorwaarden</a></li></ul></div>
+  <div><h3>Contact</h3><ul>
+    <li><a href="mailto:info@rpproducts.nl">info@rpproducts.nl</a></li>
+    <li>KvK 74958119</li><li>btw-id NL002239610B86</li></ul></div>
+</div>
+<div class="wrap bottom">© 2026 RP AudioSystems · RP Products is een merk van RP AudioSystems</div>
+</footer>
+</body>
+</html>

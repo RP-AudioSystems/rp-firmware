@@ -203,3 +203,8 @@ label.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--cyanT
 .line{display:flex;justify-content:space-between;gap:12px;margin:0}
 .totals{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 .line.total{font-weight:700;font-size:18px;margin-top:4px}
+.narrow{max-width:620px}
+.fields.one{grid-template-columns:1fr}
+#beheer form{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.linkbtn{background:none;border:0;padding:0;color:var(--cyanT);text-decoration:underline;cursor:pointer;font:inherit}
+[hidden]{display:none!important}
