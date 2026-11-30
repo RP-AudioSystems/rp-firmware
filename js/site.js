@@ -36,6 +36,17 @@
     }
   }
 
+  // ---------- volgorde van het menu ----------
+  function navOrder(order) {
+    const nav = document.querySelector('header nav');
+    if (!nav || !Array.isArray(order) || !order.length) return;
+    const links = [...nav.querySelectorAll('a[data-page]')];
+    const pos = (a) => { const i = order.indexOf(a.dataset.page); return i < 0 ? 1000 + links.indexOf(a) : i; };
+    links.sort((a, b) => pos(a) - pos(b)).forEach((a) => nav.append(a));
+  }
+  // laatst bekende volgorde meteen toepassen, zodat het menu niet verspringt
+  try { navOrder(JSON.parse(localStorage.getItem('rp-nav-order') || '[]')); } catch { /* geen opslag */ }
+
   // ---------- blokken ----------
   let products = null;
   async function productData() {
@@ -152,6 +163,8 @@
   if (!API) return;
   fetch(API + '/api/site').then((r) => r.json()).then((d) => {
     pages(d.pages || {});
+    navOrder(d.order || []);
+    try { localStorage.setItem('rp-nav-order', JSON.stringify(d.order || [])); } catch { /* geen opslag */ }
     const lay = d.layouts && d.layouts[SLUG];
     if (lay && lay.length) apply(lay);
   }).catch(() => { /* zonder verbinding: de pagina zoals hij is */ });

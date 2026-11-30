@@ -30,7 +30,12 @@ p{margin:0 0 1em;max-width:68ch}
 
 /* kop */
 .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,18px);flex-wrap:wrap}
+.top .wrap{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"brand nav theme";align-items:center;gap:10px 18px;padding:10px max(3vw,18px);max-width:none}
+.top .brand{grid-area:brand;margin-right:0;justify-self:start}
+.top .themebtn{grid-area:theme;justify-self:end}
+.top nav{grid-area:nav;justify-content:center;justify-content:safe center;min-width:0}
+/* past het menu niet naast het logo: logo en knop op de bovenste regel, menu eronder in het midden */
+@media(max-width:1240px){.top .wrap{grid-template-columns:1fr auto;grid-template-areas:"brand theme" "nav nav"}}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;margin-right:auto}
 .brand img{height:34px;width:auto}
 .logo-w{display:none}
@@ -243,7 +248,8 @@ label.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--cyanT
 .pcard h3{margin:4px 0 0;font-size:20px}
 .pcard p{margin:0}
 .pmedia .pmain{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;background:var(--soft)}
-.thumbs{display:flex;gap:8px;margin-top:8px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumb{flex-shrink:0}
 .thumb{padding:0;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;line-height:0}
 .thumb img{width:56px;height:56px;object-fit:cover;border-radius:8px}
 .thumb.on{border-color:var(--cyanT)}
@@ -563,3 +569,13 @@ a.pcard .pmedia img,.gmain img{height:auto}
 .pside textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink);resize:vertical}
 .blockpick{justify-content:flex-start;font:inherit;cursor:pointer}
 .promo-thumb img{width:160px;height:120px;object-fit:cover;border-radius:12px;background:var(--soft)}
+
+/* beheer: volgorde van het menu */
+.navorder{list-style:none;margin:0;padding:0;counter-reset:n}
+.navorder li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line);counter-increment:n}
+.navorder li:last-child{border-bottom:0}
+.navorder li>span:first-child::before{content:counter(n) ".";color:var(--mut);display:inline-block;width:26px}
+.navorder .btns{display:flex;gap:6px}
+.iconbtn{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+.iconbtn:hover:not(:disabled){color:var(--cyanT);border-color:var(--cyanT)}
+.iconbtn:disabled{opacity:.35;cursor:default}

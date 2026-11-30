@@ -324,15 +324,14 @@
         if (auto) { vid.muted = true; vid.loop = true; vid.autoplay = true; vid.preload = 'auto'; vid.setAttribute('muted', ''); }
         first = () => { $('p-img').hidden = true; vid.hidden = false; mark(b); if (auto) { vid.load(); vid.play().catch(() => {}); } };
       }
-      // foto van de gekozen kleur
-      if (g.colorImages && Object.keys(g.colorImages).length) {
-        page.colorThumb = thumb(g.images[0], 'Foto in de gekozen kleur');
-        page.colorThumb.addEventListener('click', () => { const s2 = g.colorImages[color]; if (s2) setImg(s2, page.colorThumb); });
-        page.showColor = () => { const s2 = g.colorImages[color]; if (!s2) return false; page.colorThumb.hidden = false; page.colorThumb.firstChild.src = img(s2); setImg(s2, page.colorThumb); return true; };
-      }
-      g.images.forEach((src, i) => { const b = thumb(src, `Foto ${i + 1}`); b.addEventListener('click', () => setImg(src, b)); });
+      // alle foto's, zonder dubbele: algemene foto's en daarna de foto's per kleur
+      const srcs = [...new Set([...(g.images || []), ...Object.values(g.colorImages || {})])];
+      const byImg = {};
+      srcs.forEach((src, i) => { const b = thumb(src, `Foto ${i + 1}`); byImg[src] = b; b.addEventListener('click', () => setImg(src, b)); });
+      // kleur kiezen: de foto van die kleur laten zien
+      page.showColor = () => { const s2 = (g.colorImages || {})[color]; if (!s2 || !byImg[s2]) return false; setImg(s2, byImg[s2]); return true; };
       thumbs.hidden = thumbs.children.length < 2;
-      if (first) first(); else { const b = [...thumbs.children].find((x) => !x.classList.contains('play') && x !== page.colorThumb) || thumbs.firstChild; setImg(g.images[0], b); }
+      if (first) first(); else { const b = [...thumbs.children].find((x) => !x.classList.contains('play')) || thumbs.firstChild; setImg(g.images[0], b); }
       // omschrijving en specificaties
       $('p-long').replaceChildren(...String(g.long || '').split(/\n{2,}/).map((t) => el('p', '', t)));
       const specs = String(g.specs || '').split('\n').filter(Boolean).map((l) => l.split(/:\s*/));
@@ -425,7 +424,6 @@
       // kleuren van deze uitvoering
       const cols = Object.entries(p.colors);
       if (!p.colors[color]) color = cols[0] ? cols[0][0] : '';
-      if (page.colorThumb) page.colorThumb.hidden = !(data.groups[gid].colorImages || {})[color];
       $('p-colors-box').hidden = cols.length < 2;
       $('p-color-name').textContent = p.colors[color] || '';
       $('p-colors').replaceChildren(...cols.map(([k, name]) => {

@@ -493,9 +493,24 @@
       const td4 = el('td'); const b = el('button', 'btn alt', 'Bewerken'); b.type = 'button'; b.addEventListener('click', () => openEditor(p)); td4.append(b);
       tr.append(td1, td2, td3, td4); tb.append(tr);
     }
+    // volgorde van het menu
+    const nav = (meta.nav || []).slice();
+    const ord = site.order || [];
+    const pos = (x) => { const i = ord.indexOf(x.slug); return i < 0 ? 1000 + nav.indexOf(x) : i; };
+    nav.sort((a, b) => pos(a) - pos(b));
+    const ol = $('nav-order'); ol.replaceChildren();
+    nav.forEach((x, i) => {
+      const li = el('li');
+      li.append(el('span', '', x.title + (x.slug !== 'index' && !isOn(x.slug) ? ' (uit)' : '')));
+      const mv = (d) => { const b = el('button', 'iconbtn', d < 0 ? '▲' : '▼'); b.type = 'button'; b.setAttribute('aria-label', (d < 0 ? 'Omhoog: ' : 'Omlaag: ') + x.title);
+        b.disabled = d < 0 ? i === 0 : i === nav.length - 1;
+        b.addEventListener('click', async () => { const n = nav.slice(); [n[i], n[i + d]] = [n[i + d], n[i]]; site.order = n.map((y) => y.slug); await saveSite('Volgorde van het menu opgeslagen.'); });
+        return b; };
+      const btns = el('span', 'btns'); btns.append(mv(-1), mv(1)); li.append(btns); ol.append(li);
+    });
   }
   async function saveSite(msg) {
-    try { site = await call({ pages: site.pages, layouts: site.layouts }, '/api/admin/site'); $('site-msg').textContent = msg || 'Opgeslagen.'; $('site-msg').className = 'small ok'; renderPages(); return true; }
+    try { site = await call({ pages: site.pages, layouts: site.layouts, order: site.order || [] }, '/api/admin/site'); $('site-msg').textContent = msg || 'Opgeslagen.'; $('site-msg').className = 'small ok'; renderPages(); return true; }
     catch (e) { $('site-msg').textContent = e.message; $('site-msg').className = 'small warn'; return false; }
   }
 
