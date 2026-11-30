@@ -288,7 +288,7 @@
           dl.textContent = 'Bezig…';
           try {
             await RPCard.fonts(); const logo = await RPCard.loadLogo(ROOT);
-            const dd = { ...it.card, color: it.color };
+            const dd = { ...it.card, color: it.color, noRp: Boolean(noRp && noRp.checked) };
             if (it.card.logo) { const lr = await call({ ref: o.ref, item: idx }, '/api/admin/cardlogo'); dd.logoImg = await RPCard.logoMask(lr.logo); }
             const r = RPCard.makeSTL(dd, logo);
             download(new Blob([r.buf], { type: 'model/stl' }), `visitekaartje-${o.ref}-${(it.card.lines[0] || 'kaart').replace(/[^\w]+/g, '-')}.stl`);
@@ -296,6 +296,9 @@
           } catch (e) { dl.textContent = e.message; }
         });
         li.append(dl);
+        // RP-logo rechtsonder alleen weglaten als de klant daar na de bestelling om heeft gemaild
+        let noRp = null;
+        if (it.card.logo) { const lb = el('label', 'small mut'); noRp = el('input'); noRp.type = 'checkbox'; lb.append(noRp, document.createTextNode(' zonder RP-logo (klant heeft erom gemaild)')); li.append(el('br'), lb); }
       }
       ul.append(li);
     }

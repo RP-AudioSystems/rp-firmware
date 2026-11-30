@@ -167,8 +167,8 @@
   }
   // Achterkant, verdiept en gespiegeld (je kijkt er van de andere kant naar).
   // Zonder eigen logo: groot RP-logo met rpproducts.nl. Met eigen logo van de klant: dat logo groot,
-  // en onderaan klein het RP-logo met rpproducts.nl (reclame blijft er altijd op).
-  function backMask(logo, k = CARD.res, mirror = true, custom = null) {
+  // en rechtsonder klein het RP-logo (reclame blijft er altijd op).
+  function backMask(logo, k = CARD.res, mirror = true, custom = null, noRp = false) {
     const W = CARD.w * k, H = CARD.h * k;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
@@ -176,16 +176,12 @@
     c.save(); if (mirror) { c.translate(W, 0); c.scale(-1, 1); }
     c.fillStyle = '#fff';
     if (custom) {
-      // eigen logo past in een vlak van 66 x 30 mm, bovenin
-      const bw = 66 * k, bh = 30 * k, s = Math.min(bw / custom.width, bh / custom.height);
+      // eigen logo past in een vlak van 70 x 34 mm, bovenin
+      const bw = 70 * k, bh = 34 * k, s = Math.min(bw / custom.width, bh / custom.height);
       const w = custom.width * s, h = custom.height * s;
-      c.drawImage(custom, (W - w) / 2, 5.5 * k + (bh - h) / 2, w, h);
-      // onderaan: klein RP-logo + rpproducts.nl
-      const lw = 9 * k, lh = lw * logo.height / logo.width, fs = 3.2 * k;
-      c.font = `500 ${fs}px Poppins`;
-      const tw = c.measureText('rpproducts.nl').width, gap = 2 * k, tot = lw + gap + tw, x0 = (W - tot) / 2, cy = 46.5 * k;
-      c.drawImage(logo, x0, cy - lh / 2, lw, lh);
-      c.textBaseline = 'middle'; c.fillText('rpproducts.nl', x0 + lw + gap, cy + .2 * k);
+      c.drawImage(custom, (W - w) / 2, 5 * k + (bh - h) / 2, w, h);
+      // altijd klein het RP-logo rechtsonder (alleen weg op verzoek, via beheer)
+      if (!noRp) { const lw = 9 * k, lh = lw * logo.height / logo.width; c.drawImage(logo, W - 4.5 * k - lw, H - 4.5 * k - lh, lw, lh); }
     } else {
       const lw = 34 * k, lh = lw * logo.height / logo.width;
       // logo is wit op transparant: tekenen als wit
@@ -259,7 +255,7 @@
     c.globalAlpha = .05; c.strokeStyle = inv ? '#fff' : '#000';
     for (let y = 0; y < H; y += Math.max(2, k * .4)) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
     c.globalAlpha = 1;
-    const m = side === 'back' ? backMask(logo, k, false, d.logoImg || null) : frontMask(d, k).cv;
+    const m = side === 'back' ? backMask(logo, k, false, d.logoImg || null, Boolean(d.noRp)) : frontMask(d, k).cv;
     // masker inkleuren
     const tint = document.createElement('canvas'); tint.width = W; tint.height = H;
     const tc = tint.getContext('2d');
@@ -359,7 +355,7 @@
   // Volledige kaart: onderplaat met verdiept logo + reliëf voorkant. STL-coördinaten: x naar rechts, y omhoog, z naar boven.
   function makeSTL(d, logo, res = CARD.res) {
     const nx = CARD.w * res, ny = CARD.h * res, px = 1 / res;
-    const front = maskData(frontMask(d, res).cv), back = maskData(backMask(logo, res, true, d.logoImg || null));
+    const front = maskData(frontMask(d, res).cv), back = maskData(backMask(logo, res, true, d.logoImg || null, Boolean(d.noRp)));
     // vorm van de kaart (afgeronde hoeken)
     const shape = document.createElement('canvas'); shape.width = nx; shape.height = ny;
     const sc = shape.getContext('2d'); sc.fillStyle = '#000'; sc.fillRect(0, 0, nx, ny); sc.fillStyle = '#fff'; roundRect(sc, 0, 0, nx, ny, CARD.r * res); sc.fill();
