@@ -514,6 +514,9 @@ a.pcard .pmedia img,.gmain img{height:auto}
 .seg button{border:0;background:none;padding:8px 16px;border-radius:99px;font:inherit;font-size:14px;color:var(--mut);cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .cardbox .fields{margin:0}
+.logoup{display:flex;flex-direction:column;gap:6px}.logoup .lbl{font-weight:600;font-size:14px}
+.logoup .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.logoup .check{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.pickbtn{display:inline-block;border:1.5px solid var(--ink);border-radius:99px;padding:7px 16px;font-size:14px;font-weight:600;cursor:pointer;background:var(--bg)}.pickbtn:hover{background:var(--soft)}
 .cdot[data-c=wit-zwart]{background:linear-gradient(135deg,#fff 50%,#1c1d20 50%)}
 .cdot[data-c=zwart-wit]{background:linear-gradient(135deg,#1c1d20 50%,#fff 50%)}
 /* eigen blokken (beheer > Pagina's) */

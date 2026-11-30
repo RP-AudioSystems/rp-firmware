@@ -101,7 +101,7 @@
       info.append(t, el('span', 'small mut', p.colors[it.color] || it.color));
       if (!p.colors[it.color]) info.append(el('span', 'small warn', 'Deze kleur is niet meer te koop'));
       if (it.text) info.append(el('span', 'small mut', 'Namen: ' + splitNames(it.text).join(', ')));
-      if (it.card) info.append(el('span', 'small mut', `QR: ${it.card.qr} · ${it.card.lines.filter(Boolean).join(' / ')}`));
+      if (it.card) info.append(el('span', 'small mut', `QR: ${it.card.qr} · ${it.card.lines.filter(Boolean).join(' / ')}${it.card.logo ? ' · eigen logo achterop' : ''}`));
       const right = el('div', 'cright');
       if (p.kind === 'print' || p.kind === 'card') right.append(el('span', 'small mut', `${it.qty}×`));
       else {
@@ -319,7 +319,10 @@
         const sl = el('source'); sl.src = img(g.video.src); sl.type = 'video/mp4'; vid.append(sl);
         const b = thumb(g.video.poster, 'Video', true);
         b.addEventListener('click', () => { $('p-img').hidden = true; vid.hidden = false; mark(b); vid.play().catch(() => {}); });
-        first = () => { $('p-img').hidden = true; vid.hidden = false; mark(b); };
+        // 3D-prints: video speelt meteen af (zonder geluid, in een lus), zoals op social media
+        const auto = isPrint(gid);
+        if (auto) { vid.muted = true; vid.loop = true; vid.autoplay = true; vid.preload = 'auto'; vid.setAttribute('muted', ''); }
+        first = () => { $('p-img').hidden = true; vid.hidden = false; mark(b); if (auto) { vid.load(); vid.play().catch(() => {}); } };
       }
       // foto van de gekozen kleur
       if (g.colorImages && Object.keys(g.colorImages).length) {
@@ -369,14 +372,15 @@
     };
     // Visitekaartje: live voorbeeld en controle
     let side = 'front', logo = null, cardTimer = 0;
-    const cardData = () => ({ type: $('p-qr-type').value, qr: $('p-qr').value.trim(), lines: [$('p-l1').value, $('p-l2').value, $('p-l3').value].map((x) => x.trim()), color });
+    const custom = { raw: '', src: '', img: null };
+    const cardData = () => ({ type: $('p-qr-type').value, qr: $('p-qr').value.trim(), lines: [$('p-l1').value, $('p-l2').value, $('p-l3').value].map((x) => x.trim()), color, logo: custom.src });
     const drawCard = () => {
       clearTimeout(cardTimer);
       cardTimer = setTimeout(async () => {
         if (!window.RPCard) return;
         await RPCard.fonts(); logo = logo || await RPCard.loadLogo(ROOT);
         const d = cardData();
-        const show = { ...d, qr: d.qr || 'rpproducts.nl', lines: d.lines[0] ? d.lines : ['Je naam', 'Functie of bedrijf', '06 12345678'] };
+        const show = { ...d, logoImg: custom.img, qr: d.qr || 'rpproducts.nl', lines: d.lines[0] ? d.lines : ['Je naam', 'Functie of bedrijf', '06 12345678'] };
         try { RPCard.preview(show, side, logo, $('p-card-canvas')); } catch (e) { $('p-card-msg').textContent = e.message; }
       }, 120);
     };
@@ -388,6 +392,27 @@
       document.querySelectorAll('#p-card-box .seg button').forEach((b) => b.addEventListener('click', () => {
         side = b.dataset.side; document.querySelectorAll('#p-card-box .seg button').forEach((x) => x.classList.toggle('on', x === b)); drawCard();
       }));
+      // eigen logo voor de achterkant
+      const setSide = (s2) => { side = s2; document.querySelectorAll('#p-card-box .seg button').forEach((x) => x.classList.toggle('on', x.dataset.side === s2)); };
+      const showLogoUi = () => { $('p-logo-inv-box').hidden = $('p-logo-del').hidden = !custom.src; document.querySelector('label[for=p-logo]').textContent = custom.src ? 'Ander logo kiezen' : 'Logo kiezen'; };
+      const process = async () => {
+        $('p-card-msg').textContent = 'Logo wordt omgezet…';
+        try {
+          custom.src = await RPCard.prepLogo(custom.raw, $('p-logo-inv').checked);
+          custom.img = await RPCard.logoMask(custom.src);
+          $('p-card-msg').textContent = 'Zo komt je logo op de achterkant. Klopt het niet? Probeer "Omdraaien".';
+        } catch (e) { custom.src = ''; custom.img = null; $('p-card-msg').textContent = e.message; }
+        showLogoUi(); setSide('back'); drawCard();
+      };
+      $('p-logo').addEventListener('change', () => {
+        const f = $('p-logo').files[0]; $('p-logo').value = '';
+        if (!f) return;
+        if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)) { $('p-card-msg').textContent = 'Kies een PNG, JPG, WebP of SVG.'; return; }
+        if (f.size > 8e6) { $('p-card-msg').textContent = 'Dit bestand is te groot (maximaal 8 MB).'; return; }
+        const r = new FileReader(); r.onload = () => { custom.raw = r.result; $('p-logo-inv').checked = false; process(); }; r.readAsDataURL(f);
+      });
+      $('p-logo-inv').addEventListener('change', () => { if (custom.raw) process(); });
+      $('p-logo-del').addEventListener('click', () => { custom.raw = custom.src = ''; custom.img = null; $('p-card-msg').textContent = ''; showLogoUi(); drawCard(); });
       drawCard();
     }
     page.cardData = cardData; page.drawCard = drawCard;
@@ -448,7 +473,7 @@
       const c = cartOf();
       if (p.kind === 'card') {
         const d = cardData();
-        c.items.push({ product: sku, color, qty: 1, card: { type: d.type, qr: d.qr, lines: d.lines } });
+        c.items.push({ product: sku, color, qty: 1, card: { type: d.type, qr: d.qr, lines: d.lines, ...(d.logo ? { logo: d.logo } : {}) } });
       } else if (p.kind === 'print') {
         c.items.push({ product: sku, color, qty: 1, text: splitNames($('p-names').value).join('\n') });
         $('p-names').value = '';
@@ -625,8 +650,12 @@
           for (let i = 0; i < cart.items.length; i++) {
             const it = cart.items[i]; if (!it.card) continue;
             const dd = { ...it.card, color: it.color };
+            if (it.card.logo) dd.logoImg = await RPCard.logoMask(it.card.logo);
             const stl = RPCard.makeSTL(dd, logo);
-            const cv = document.createElement('canvas'); cv.width = 850; cv.height = 550; RPCard.preview(dd, 'front', logo, cv);
+            // voorbeeld: voorkant en achterkant onder elkaar
+            const one = (sd) => { const c1 = document.createElement('canvas'); c1.width = 850; c1.height = 550; RPCard.preview(dd, sd, logo, c1); return c1; };
+            const cv = document.createElement('canvas'); cv.width = 850; cv.height = 1130;
+            const cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 850, 1130); cx.drawImage(one('front'), 0, 0); cx.drawImage(one('back'), 0, 580);
             files.push({ item: i, stl: RPCard.b64(stl.buf), png: cv.toDataURL('image/png').split(',')[1] });
           }
           $('pay-msg').textContent = 'Je gaat zo naar de betaalpagina van Mollie…';

@@ -278,17 +278,19 @@
     const what = el('div');
     what.append(el('p', 'small mut', 'Bestelling'));
     const ul = el('ul', 'olines');
-    for (const it of o.items) {
+    for (const [idx, it] of o.items.entries()) {
       const li = el('li', '', `${it.qty}× ${NICE(it.product)}${it.color ? ' · ' + ((full.products[it.product] && (full.products[it.product].allColors || {})[it.color]) || it.color) : ''}`);
       if (it.names) li.append(el('br'), el('span', 'small mut', 'Namen: ' + it.names.join(', ')));
       if (it.card) {
-        li.append(el('br'), el('span', 'small mut', `QR (${it.card.type}): ${it.card.qr} · ${it.card.lines.filter(Boolean).join(' / ')}`), el('br'));
+        li.append(el('br'), el('span', 'small mut', `QR (${it.card.type}): ${it.card.qr} · ${it.card.lines.filter(Boolean).join(' / ')}${it.card.logo ? ' · eigen logo achterop' : ''}`), el('br'));
         const dl = el('button', 'linkbtn small', 'STL opnieuw maken en downloaden'); dl.type = 'button';
         dl.addEventListener('click', async () => {
           dl.textContent = 'Bezig…';
           try {
             await RPCard.fonts(); const logo = await RPCard.loadLogo(ROOT);
-            const r = RPCard.makeSTL({ ...it.card, color: it.color }, logo);
+            const dd = { ...it.card, color: it.color };
+            if (it.card.logo) { const lr = await call({ ref: o.ref, item: idx }, '/api/admin/cardlogo'); dd.logoImg = await RPCard.logoMask(lr.logo); }
+            const r = RPCard.makeSTL(dd, logo);
             download(new Blob([r.buf], { type: 'model/stl' }), `visitekaartje-${o.ref}-${(it.card.lines[0] || 'kaart').replace(/[^\w]+/g, '-')}.stl`);
             dl.textContent = 'STL opnieuw maken en downloaden';
           } catch (e) { dl.textContent = e.message; }

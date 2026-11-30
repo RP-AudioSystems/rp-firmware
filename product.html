@@ -56,9 +56,16 @@
           <label><span id="p-qr-label">Website</span><input id="p-qr" maxlength="100" autocomplete="off"></label>
         </div>
         <div class="fields one">
-          <label>Naam<input id="p-l1" maxlength="32" autocomplete="off" placeholder="Bijvoorbeeld: Robert Waalkens"></label>
+          <label>Naam<input id="p-l1" maxlength="32" autocomplete="off" placeholder="Bijvoorbeeld: Robert Pruim"></label>
           <label>Regel 2 (functie of bedrijf)<input id="p-l2" maxlength="32" autocomplete="off"></label>
           <label>Regel 3 (telefoon, e-mail of iets anders)<input id="p-l3" maxlength="32" autocomplete="off"></label>
+        </div>
+        <div class="logoup">
+          <span class="lbl">Eigen logo achterop <span class="mut">(mag, hoeft niet)</span></span>
+          <div class="row"><label class="pickbtn" for="p-logo">Logo kiezen</label><input type="file" id="p-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+            <label class="check" id="p-logo-inv-box" hidden><input type="checkbox" id="p-logo-inv"> Omdraaien</label>
+            <button type="button" class="linkbtn small" id="p-logo-del" hidden>Logo weghalen</button></div>
+          <span class="small mut">Je logo komt groot op de achterkant, verdiept in de kaart. Een PNG met doorzichtige achtergrond werkt het best. Heel dunne lijntjes (onder 0,5 mm) vallen weg. Onderaan staat klein ons logo.</span>
         </div>
         <p class="small mut" id="p-card-msg"></p>
       </div>

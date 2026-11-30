@@ -165,19 +165,81 @@
     lines.forEach((l, i) => { c.font = `${i === 0 ? 700 : 500} ${sizes[i]}px Poppins`; y += gaps[i]; c.fillText(l, tx, y - (i === 0 ? sizes[i] * .15 : sizes[i] * .35)); });
     return { cv, version: q.version };
   }
-  // Achterkant: RP-logo en rpproducts.nl, verdiept en gespiegeld (je kijkt er van de andere kant naar).
-  function backMask(logo, k = CARD.res, mirror = true) {
+  // Achterkant, verdiept en gespiegeld (je kijkt er van de andere kant naar).
+  // Zonder eigen logo: groot RP-logo met rpproducts.nl. Met eigen logo van de klant: dat logo groot,
+  // en onderaan klein het RP-logo met rpproducts.nl (reclame blijft er altijd op).
+  function backMask(logo, k = CARD.res, mirror = true, custom = null) {
     const W = CARD.w * k, H = CARD.h * k;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
     c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
     c.save(); if (mirror) { c.translate(W, 0); c.scale(-1, 1); }
-    const lw = 34 * k, lh = lw * logo.height / logo.width;
-    // logo is wit op transparant: tekenen als wit
-    c.drawImage(logo, (W - lw) / 2, H * .43 - lh / 2, lw, lh);
-    c.fillStyle = '#fff'; c.font = `500 ${4 * k}px Poppins`; c.textAlign = 'center';
-    c.fillText('rpproducts.nl', W / 2, H * .43 + lh / 2 + 7.5 * k);
+    c.fillStyle = '#fff';
+    if (custom) {
+      // eigen logo past in een vlak van 66 x 30 mm, bovenin
+      const bw = 66 * k, bh = 30 * k, s = Math.min(bw / custom.width, bh / custom.height);
+      const w = custom.width * s, h = custom.height * s;
+      c.drawImage(custom, (W - w) / 2, 5.5 * k + (bh - h) / 2, w, h);
+      // onderaan: klein RP-logo + rpproducts.nl
+      const lw = 9 * k, lh = lw * logo.height / logo.width, fs = 3.2 * k;
+      c.font = `500 ${fs}px Poppins`;
+      const tw = c.measureText('rpproducts.nl').width, gap = 2 * k, tot = lw + gap + tw, x0 = (W - tot) / 2, cy = 46.5 * k;
+      c.drawImage(logo, x0, cy - lh / 2, lw, lh);
+      c.textBaseline = 'middle'; c.fillText('rpproducts.nl', x0 + lw + gap, cy + .2 * k);
+    } else {
+      const lw = 34 * k, lh = lw * logo.height / logo.width;
+      // logo is wit op transparant: tekenen als wit
+      c.drawImage(logo, (W - lw) / 2, H * .43 - lh / 2, lw, lh);
+      c.font = `500 ${4 * k}px Poppins`; c.textAlign = 'center';
+      c.fillText('rpproducts.nl', W / 2, H * .43 + lh / 2 + 7.5 * k);
+    }
     c.restore();
+    return cv;
+  }
+  function loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Dit plaatje kan niet gelezen worden')); i.src = src; }); }
+  // Logo van de klant omzetten naar een masker van één kleur (wit = wordt verdiept geprint).
+  // Met transparantie: alles wat niet doorzichtig is. Zonder: alles wat afwijkt van de achtergrondkleur
+  // (de kleur langs de rand). invert draait dat om. Resultaat: PNG van max. 660 x 300 px, wit op zwart.
+  async function prepLogo(src, invert = false) {
+    const img = await loadImg(src);
+    const MAXW = 660, MAXH = 300, s = Math.min(1, MAXW / img.width, MAXH / img.height, 4);
+    const w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const c = cv.getContext('2d'); c.drawImage(img, 0, 0, w, h);
+    const id = c.getImageData(0, 0, w, h), px = id.data, n = w * h;
+    let transp = 0; for (let i = 0; i < n; i++) if (px[i * 4 + 3] < 128) transp++;
+    const lum = (i) => (px[i * 4] * 299 + px[i * 4 + 1] * 587 + px[i * 4 + 2] * 114) / 1000;
+    const ink = new Uint8Array(n);
+    if (transp > n * .05) { for (let i = 0; i < n; i++) ink[i] = px[i * 4 + 3] >= 128 ? 1 : 0; }
+    else {
+      // achtergrond = gemiddelde helderheid langs de rand; drempel halverwege naar het verst afwijkende
+      let bg = 0, cnt = 0;
+      for (let x = 0; x < w; x++) { bg += lum(x) + lum((h - 1) * w + x); cnt += 2; }
+      for (let y = 0; y < h; y++) { bg += lum(y * w) + lum(y * w + w - 1); cnt += 2; }
+      bg /= cnt;
+      let far = 0; for (let i = 0; i < n; i++) far = Math.max(far, Math.abs(lum(i) - bg));
+      const th = Math.max(24, far / 2);
+      for (let i = 0; i < n; i++) ink[i] = Math.abs(lum(i) - bg) > th ? 1 : 0;
+    }
+    let on = 0;
+    for (let i = 0; i < n; i++) { if (invert) ink[i] ^= 1; on += ink[i]; const v = ink[i] ? 255 : 0; px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v; px[i * 4 + 3] = 255; }
+    if (on < n * .01) throw new Error('In dit plaatje is geen logo te herkennen. Probeer "Omdraaien" of een ander bestand.');
+    c.putImageData(id, 0, 0);
+    // bijsnijden tot het logo zelf
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (ink[y * w + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    return out.toDataURL('image/png');
+  }
+  // masker (wit op zwart) -> wit op transparant, zodat drawImage alleen het logo tekent
+  async function logoMask(dataUrl) {
+    const img = await loadImg(dataUrl);
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
+    const id = c.getImageData(0, 0, cv.width, cv.height), px = id.data;
+    for (let i = 0; i < px.length; i += 4) { const on = px[i] > 127; px[i] = px[i + 1] = px[i + 2] = 255; px[i + 3] = on ? 255 : 0; }
+    c.putImageData(id, 0, 0);
     return cv;
   }
   function maskData(cv) { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; const o = new Uint8Array(cv.width * cv.height); for (let i = 0; i < o.length; i++) o[i] = d[i * 4] > 127 ? 1 : 0; return o; }
@@ -197,7 +259,7 @@
     c.globalAlpha = .05; c.strokeStyle = inv ? '#fff' : '#000';
     for (let y = 0; y < H; y += Math.max(2, k * .4)) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
     c.globalAlpha = 1;
-    const m = side === 'back' ? backMask(logo, k, false) : frontMask(d, k).cv;
+    const m = side === 'back' ? backMask(logo, k, false, d.logoImg || null) : frontMask(d, k).cv;
     // masker inkleuren
     const tint = document.createElement('canvas'); tint.width = W; tint.height = H;
     const tc = tint.getContext('2d');
@@ -297,7 +359,7 @@
   // Volledige kaart: onderplaat met verdiept logo + reliëf voorkant. STL-coördinaten: x naar rechts, y omhoog, z naar boven.
   function makeSTL(d, logo, res = CARD.res) {
     const nx = CARD.w * res, ny = CARD.h * res, px = 1 / res;
-    const front = maskData(frontMask(d, res).cv), back = maskData(backMask(logo, res));
+    const front = maskData(frontMask(d, res).cv), back = maskData(backMask(logo, res, true, d.logoImg || null));
     // vorm van de kaart (afgeronde hoeken)
     const shape = document.createElement('canvas'); shape.width = nx; shape.height = ny;
     const sc = shape.getContext('2d'); sc.fillStyle = '#000'; sc.fillRect(0, 0, nx, ny); sc.fillStyle = '#fff'; roundRect(sc, 0, 0, nx, ny, CARD.r * res); sc.fill();
@@ -319,6 +381,6 @@
     if (!logoImg) logoImg = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = (rootPath || '/') + 'img/rp-logo-wit.png'; });
     return logoImg;
   }
-  root.RPCard = { qr, QR_TYPES, qrText, check, preview, makeSTL, b64, fonts, loadLogo, CARD,
+  root.RPCard = { prepLogo, logoMask, loadImg, qr, QR_TYPES, qrText, check, preview, makeSTL, b64, fonts, loadLogo, CARD,
     pauseText: 'Kleurwissel op 1,2 mm: bij 0,2 mm laaghoogte vóór laag 7. Eerst de achtergrondkleur, daarna de tweede kleur.' };
 })(typeof window !== 'undefined' ? window : globalThis);
