@@ -254,7 +254,16 @@
       // Startpagina van de winkel: banner en uitgelichte producten
       const home = !state.c && !q && !$('f-name').checked && !$('f-sale').checked && !$('f-stock').checked && !maxP;
       const feat = home ? ordered(groups().filter((g) => g.featured)) : [];
-      $('promo').hidden = !home || !data.categories.some((x) => x.id === 'prints');
+      const pr = data.shop.promo;
+      $('promo').hidden = !home || !(pr ? pr.on : data.categories.some((x) => x.id === 'prints'));
+      if (pr) {
+        $('promo-tag').textContent = pr.tag || ''; $('promo-tag').hidden = !pr.tag;
+        $('promo-title').textContent = pr.title || '';
+        $('promo-text').textContent = pr.text || '';
+        $('promo-btn').textContent = pr.button || ''; $('promo-btn').hidden = !(pr.button && pr.link);
+        $('promo-btn').href = /^\?/.test(pr.link || '') ? shopUrl(pr.link.slice(1)) : (pr.link || '');
+        if (pr.image) $('promo-img').src = img(pr.image);
+      }
       $('feat-title').hidden = $('featured').hidden = !feat.length;
       $('all-title').hidden = !feat.length;
       $('featured').replaceChildren(...feat.map(card));

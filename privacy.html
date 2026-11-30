@@ -7,19 +7,20 @@
 <meta name="description" content="Privacybeleid van RP AudioSystems voor de website, de app RP Products en de Schermschakelaar.">
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; script-src 'self'; connect-src 'self' https://rp-shop.solitary-hall-4588.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/theme.js"></script>
+<script src="/js/site.js" defer></script>
 </head>
-<body>
+<body data-api="https://rp-shop.solitary-hall-4588.workers.dev" data-page="privacy" data-root="/">
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="RP Products, naar de homepagina">
     <img class="logo-z" src="/img/rp-logo.png" alt="" width="49" height="34">
     <img class="logo-w" src="/img/rp-logo-wit.png" alt="" width="49" height="34">
     <span>RP Products</span></a>
   <button type="button" id="theme" class="themebtn" hidden title="Licht of donker"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
-  <nav aria-label="Hoofdmenu"><a href="/">Home</a><a href="/schermschakelaar">Schermschakelaar</a><a href="/smart-home">Smart home</a><a href="/handleiding">Handleiding</a><a href="/car-audio">Car audio</a><a href="/support">Hulp</a><a href="/contact">Contact</a></nav>
+  <nav aria-label="Hoofdmenu"><a href="/" data-page="index">Home</a><a href="/schermschakelaar" data-page="schermschakelaar">Schermschakelaar</a><a href="/smart-home" data-page="smart-home">Smart home</a><a href="/handleiding" data-page="handleiding">Handleiding</a><a href="/car-audio" data-page="car-audio">Car audio</a><a href="/support" data-page="support">Hulp</a><a href="/contact" data-page="contact">Contact</a><a href="/shop" data-page="shop" hidden>Shop</a></nav>
 </div></header>
 <main>
 
@@ -82,14 +83,15 @@
 <footer><div class="wrap">
   <div><h3>RP Products</h3><p class="small">Slimme producten voor je smart home, ontworpen en gebouwd in Nederland. RP Products is een merk van RP AudioSystems: car audio, multimedia, navigatie en bluetooth.</p></div>
   <div><h3>Pagina's</h3><ul>
-    <li><a href="/schermschakelaar">Schermschakelaar</a></li>
-    <li><a href="/smart-home">Smart home</a></li>
-    <li><a href="/handleiding">Handleiding</a></li>
-    <li><a href="/support">Hulp &amp; vragen</a></li>
-    <li><a href="/car-audio">Car audio &amp; inbouw</a></li>
-    <li><a href="/privacy">Privacybeleid</a></li>
-    <li><a href="/voorwaarden">Algemene voorwaarden</a></li>
-    <li><a href="/herroepen">Bestelling herroepen</a></li></ul></div>
+    <li><a href="/shop" data-page="shop" hidden>Winkel</a></li>
+    <li><a href="/schermschakelaar" data-page="schermschakelaar">Schermschakelaar</a></li>
+    <li><a href="/smart-home" data-page="smart-home">Smart home</a></li>
+    <li><a href="/handleiding" data-page="handleiding">Handleiding</a></li>
+    <li><a href="/support" data-page="support">Hulp &amp; vragen</a></li>
+    <li><a href="/car-audio" data-page="car-audio">Car audio &amp; inbouw</a></li>
+    <li><a href="/privacy" data-page="privacy">Privacybeleid</a></li>
+    <li><a href="/voorwaarden" data-page="voorwaarden">Algemene voorwaarden</a></li>
+    <li><a href="/herroepen" data-page="herroepen">Bestelling herroepen</a></li></ul></div>
   <div><h3>Contact</h3><ul>
     <li><a href="mailto:info@rpproducts.nl">info@rpproducts.nl</a></li>
     <li>KvK 74958119</li><li>btw-id NL002239610B86</li></ul></div>

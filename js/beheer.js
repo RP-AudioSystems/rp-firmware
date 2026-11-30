@@ -42,6 +42,7 @@
   tabs.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', '#' + a.dataset.tab); show(a.dataset.tab); window.scrollTo({ top: 0 }); }));
 
   // ---------- instellingen: bewerken en opslaan ----------
+  let meta = null;   // lijst met pagina's en foto's van de website
   let base = null;   // zoals op de server
   let E = null;      // wat je aan het bewerken bent
   let full = null;   // laatste antwoord van de server (producten, kleuren, enz.)
@@ -54,7 +55,7 @@
       install: nl(d.install.price),
       shipping: Object.fromEntries(Object.entries(d.shipping).map(([k, v]) => [k, nl(v)])),
       shippingSmall: Object.fromEntries(Object.entries(d.shippingSmall).map(([k, v]) => [k, nl(v)])),
-      shop: { ...d.shop, freeFrom: nl(d.shop.freeFrom), maxQty: String(d.shop.maxQty), nameMax: String(d.shop.nameMax), countries: { ...d.shop.countries }, methods: { ...d.shop.methods } },
+      shop: { ...d.shop, freeFrom: nl(d.shop.freeFrom), maxQty: String(d.shop.maxQty), nameMax: String(d.shop.nameMax), countries: { ...d.shop.countries }, methods: { ...d.shop.methods }, promo: { ...(d.shop.promo || {}) } },
       discounts: (d.discounts || []).map((x) => ({ ...x, value: nl(x.value), min: x.min ? nl(x.min) : '', maxUses: x.maxUses ? String(x.maxUses) : '' })),
     };
   }
@@ -458,12 +459,164 @@
     }
   }
 
+
+  // ---------- pagina's: aan/uit en blokken ----------
+  let site = null;
+  async function loadSite() {
+    try { site = await call({ check: true }, '/api/admin/site'); renderPages(); }
+    catch (e) { $('site-msg').textContent = e.message; }
+  }
+  const isOn = (slug) => (slug in site.pages ? site.pages[slug] : true);
+  function renderPages() {
+    const w = $('site-warn');
+    w.hidden = !(site.mollieTest && site.pages.shop);
+    w.textContent = 'Let op: de winkel staat aan, maar betalen staat nog in testmodus bij Mollie. Klanten kunnen dan niet echt betalen.';
+    const tb = $('page-table').querySelector('tbody');
+    tb.replaceChildren();
+    for (const p of meta.pages) {
+      const tr = el('tr');
+      const a = el('a', '', p.title); a.href = ROOT + (p.slug === 'index' ? '' : p.slug); a.target = '_blank'; a.rel = 'noopener';
+      const td1 = el('td'); td1.append(a);
+      const td2 = el('td');
+      if (p.slug === 'index') td2.append(el('span', 'small mut', 'altijd aan'));
+      else {
+        const l = el('label', 'switch'); const i = el('input'); i.type = 'checkbox'; i.checked = isOn(p.slug);
+        i.addEventListener('change', async () => { site.pages[p.slug] = i.checked; await saveSite(`${p.title} staat nu ${i.checked ? 'aan' : 'uit'}.`); });
+        l.append(i, el('span')); td2.append(l);
+      }
+      const td3 = el('td', 'small mut', site.layouts[p.slug] && site.layouts[p.slug].length ? 'Aangepast' : 'Standaard');
+      const td4 = el('td'); const b = el('button', 'btn alt', 'Bewerken'); b.type = 'button'; b.addEventListener('click', () => openEditor(p)); td4.append(b);
+      tr.append(td1, td2, td3, td4); tb.append(tr);
+    }
+  }
+  async function saveSite(msg) {
+    try { site = await call({ pages: site.pages, layouts: site.layouts }, '/api/admin/site'); $('site-msg').textContent = msg || 'Opgeslagen.'; $('site-msg').className = 'small ok'; renderPages(); return true; }
+    catch (e) { $('site-msg').textContent = e.message; $('site-msg').className = 'small warn'; return false; }
+  }
+
+  // editor
+  let ed = null; // { page, layout, statics, sel }
+  const frame = () => $('pe-frame');
+  const post = (scroll) => frame().contentWindow.postMessage({ type: 'rp-layout', layout: ed.layout, scroll }, location.origin);
+  const BLOCKS = {
+    text: { name: 'Tekst', make: () => ({ t: 'text', tag: '', title: 'Nieuwe kop', body: 'Typ hier je tekst.', button: '', link: '', style: 'licht' }) },
+    banner: { name: 'Foto met tekst', make: () => ({ t: 'banner', tag: '', title: 'Nieuwe kop', body: 'Typ hier je tekst.', button: '', link: '', image: 'img/shop/kerstbal-sfeer-boom.jpg', side: 'rechts', style: 'licht' }) },
+    products: { name: 'Producten', make: () => ({ t: 'products', title: 'Uit de winkel', body: '', ids: Object.keys(full.groups).slice(0, 3), style: 'grijs' }) },
+    video: { name: 'Video', make: () => ({ t: 'video', title: 'Zie hem in actie', body: '', src: 'video/schermschakelaar-demo.mp4', poster: 'video/schermschakelaar-demo.jpg', style: 'licht' }) },
+    notice: { name: 'Melding', make: () => ({ t: 'notice', body: 'Belangrijke melding', button: '', link: '', color: 'cyaan' }) },
+  };
+  function openEditor(p) {
+    ed = { page: p, layout: site.layouts[p.slug] ? copy(site.layouts[p.slug]) : null, statics: [], dirty: false };
+    $('pe-title').textContent = 'Bewerken: ' + p.title;
+    $('pe-msg').textContent = '';
+    $('peditor').hidden = false; document.body.classList.add('noscroll');
+    frame().src = ROOT + (p.slug === 'index' ? '' : p.slug) + '?bewerk=1';
+    side();
+  }
+  function closeEditor() {
+    if (ed && ed.dirty && !confirm('Je wijzigingen op deze pagina zijn nog niet opgeslagen. Toch sluiten?')) return;
+    $('peditor').hidden = true; document.body.classList.remove('noscroll'); frame().src = 'about:blank'; ed = null;
+  }
+  const changedEd = (scroll) => { ed.dirty = true; $('pe-msg').textContent = 'Niet opgeslagen'; post(scroll); };
+  window.addEventListener('message', (e) => {
+    if (!ed || e.origin !== location.origin || e.source !== frame().contentWindow) return;
+    const m = e.data || {};
+    if (m.type === 'rp-ready') {
+      ed.statics = m.statics || [];
+      if (!ed.layout) ed.layout = ed.statics.map((_, i) => ({ t: 'static', i }));
+      post();
+    } else if (m.type === 'rp-statics') ed.statics = m.statics;
+    else if (m.type === 'rp-move') { const j = m.idx + m.dir; if (j < 0 || j >= ed.layout.length) return; [ed.layout[m.idx], ed.layout[j]] = [ed.layout[j], ed.layout[m.idx]]; changedEd(j); }
+    else if (m.type === 'rp-hide') { ed.layout[m.idx].hidden = !ed.layout[m.idx].hidden; changedEd(m.idx); }
+    else if (m.type === 'rp-delete') { if (confirm('Dit blok verwijderen?')) { ed.layout.splice(m.idx, 1); ed.sel = null; side(); changedEd(); } }
+    else if (m.type === 'rp-edit') { ed.sel = m.idx; side(); }
+    else if (m.type === 'rp-add') { ed.addAt = m.idx; ed.sel = null; side(true); }
+  });
+  function side(adding) {
+    const box = $('pe-side');
+    box.replaceChildren();
+    if (adding) {
+      box.append(el('h2', '', 'Blok toevoegen'));
+      for (const [t, def] of Object.entries(BLOCKS)) {
+        const b = el('button', 'btn alt blockpick', def.name); b.type = 'button';
+        b.addEventListener('click', () => { ed.layout.splice(ed.addAt, 0, def.make()); ed.sel = ed.addAt; side(); changedEd(ed.sel); });
+        box.append(b);
+      }
+      return;
+    }
+    const b = ed && ed.sel !== null && ed.sel !== undefined ? ed.layout[ed.sel] : null;
+    if (!b || b.t === 'static') { box.append(el('p', 'mut small', 'Klik in de pagina op ✎ om een blok te bewerken, of op ＋ om een blok toe te voegen. Met ▲▼ verplaats je blokken; vaste blokken (de standaardonderdelen van de pagina) kun je verbergen.')); return; }
+    box.append(el('h2', '', BLOCKS[b.t].name));
+    const upd = () => changedEd(ed.sel);
+    const f = el('div', 'fields one');
+    const inp = (k, label, o = {}) => f.append(field(label, input(b, k, { ...o, on: upd })));
+    const sel = (k, label, opts) => f.append(field(label, select(b, k, opts, upd)));
+    const imgs = (meta.media || []).filter((m) => /\.(jpg|jpeg|png|webp)$/i.test(m) && !/favicon|icon-|logo/.test(m)).map((m) => [m, m.replace(/^img\/(shop\/)?/, '')]);
+    const links = [['', '(geen)'], ...meta.pages.map((p) => ['/' + (p.slug === 'index' ? '' : p.slug), 'Pagina: ' + p.title]), ...E.categories.map((c) => ['?c=' + c.id, 'Winkel: ' + c.name]), ...Object.entries(E.groups).map(([id, g]) => ['/product?p=' + id, 'Product: ' + g.title])];
+    if (b.link && !links.some(([v]) => v === b.link)) links.push([b.link, b.link]);
+    if (b.t === 'notice') {
+      inp('body', 'Tekst', { max: 300 });
+      sel('color', 'Kleur', [['cyaan', 'Blauw'], ['amber', 'Oranje']]);
+      inp('button', 'Linktekst', { max: 40 }); sel('link', 'Link naar', links);
+    } else {
+      if (b.t !== 'products' && b.t !== 'video') inp('tag', 'Klein kopje', { max: 60 });
+      inp('title', 'Titel', { max: 120 });
+      inp('body', 'Tekst (lege regel = nieuwe alinea)', { area: true, rows: 5, max: 3000 });
+      if (b.t === 'banner') { sel('image', 'Foto', imgs); sel('side', 'Foto aan de', [['rechts', 'rechterkant'], ['links', 'linkerkant']]); }
+      if (b.t === 'video') {
+        const vids = (meta.media || []).filter((m) => /\.mp4$/i.test(m)).map((m) => [m, m.replace(/^video\//, '')]);
+        sel('src', 'Video', vids); sel('poster', 'Voorplaatje', [['', '(geen)'], ...(meta.media || []).filter((m) => /^video\/.*\.jpg$/i.test(m)).map((m) => [m, m.replace(/^video\//, '')])]);
+      }
+      if (b.t !== 'products' && b.t !== 'video') { inp('button', 'Knoptekst', { max: 40 }); sel('link', 'Knop gaat naar', links); }
+      sel('style', 'Achtergrond', [['licht', 'Wit'], ['grijs', 'Lichtgrijs'], ['donker', 'Donker']]);
+    }
+    box.append(f);
+    if (b.t === 'products') {
+      box.append(el('p', 'small', 'Welke producten:'));
+      for (const [id, g] of Object.entries(E.groups)) {
+        const l = el('label', 'check sm'); const i = el('input'); i.type = 'checkbox'; i.checked = (b.ids || []).includes(id);
+        i.addEventListener('change', () => { b.ids = Object.keys(E.groups).filter((k) => (k === id ? i.checked : (b.ids || []).includes(k))); upd(); });
+        l.append(i, el('span', '', g.title)); box.append(l);
+      }
+    }
+  }
+  $('pe-close').addEventListener('click', closeEditor);
+  $('pe-save').addEventListener('click', async () => {
+    site.layouts[ed.page.slug] = ed.layout;
+    if (await saveSite(`${ed.page.title} is opgeslagen.`)) { ed.dirty = false; $('pe-msg').textContent = 'Opgeslagen ✓'; }
+    else $('pe-msg').textContent = $('site-msg').textContent;
+  });
+  $('pe-reset').addEventListener('click', () => {
+    if (!confirm('Terug naar de standaardindeling? Eigen blokken op deze pagina verdwijnen.')) return;
+    ed.layout = ed.statics.map((_, i) => ({ t: 'static', i })); ed.sel = null; side(); changedEd();
+  });
+  document.querySelectorAll('#peditor .seg button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#peditor .seg button').forEach((x) => x.classList.toggle('on', x === b));
+    frame().style.width = b.dataset.w;
+  }));
+
   // ---------- opslaan ----------
+  function promoOptions() {
+    const ls = $('promo-link'), im = $('promo-image');
+    if (!ls || !E) return;
+    const opts = [['', '(geen knop)'], ['?', 'Alle producten'], ...E.categories.map((c) => ['?c=' + c.id, 'Categorie: ' + c.name]), ...Object.entries(E.groups).map(([id, g]) => ['/product?p=' + id, 'Product: ' + g.title])];
+    const cur = E.shop.promo.link;
+    if (cur && !opts.some(([v]) => v === cur)) opts.push([cur, cur]);
+    ls.replaceChildren(...opts.map(([v, t]) => { const o = el('option', '', t); o.value = v; return o; }));
+    const imgs = (meta && meta.media || []).filter((m) => /\.(jpg|jpeg|png|webp)$/i.test(m) && !/favicon|icon-|logo/.test(m));
+    if (E.shop.promo.image && !imgs.includes(E.shop.promo.image)) imgs.unshift(E.shop.promo.image);
+    im.replaceChildren(...imgs.map((m) => { const o = el('option', '', m.replace(/^img\/(shop\/)?/, '')); o.value = m; return o; }));
+  }
+  const promoPrev = () => { if ($('promo-preview') && E) $('promo-preview').src = ROOT + (E.shop.promo.image || ''); };
+  document.addEventListener('input', (e) => { if (e.target && e.target.id === 'promo-image') promoPrev(); });
+  document.addEventListener('change', (e) => { if (e.target && e.target.id === 'promo-image') promoPrev(); });
   function fill(d) {
     full = d;
     base = toEdit(d);
     E = toEdit(d);
+    promoOptions();
     bindSimple();
+    promoPrev();
     renderProducts();
     renderCats();
     renderDiscounts();
@@ -495,7 +648,9 @@
       try { sessionStorage.setItem(KEY, pw); } catch { /* niets */ }
       $('login').hidden = true;
       $('admin').hidden = false;
+      try { meta = await fetch(ROOT + 'js/site-meta.json').then((r) => r.json()); } catch { meta = { pages: [], media: [] }; }
       fill(d);
+      loadSite();
       show((location.hash || '#overzicht').slice(1));
       loadOrders();
       loadDiags(true);

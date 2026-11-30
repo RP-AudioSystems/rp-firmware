@@ -7,19 +7,20 @@
 <meta name="description" content="Beheer van de webshop.">
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; script-src 'self'; connect-src https://rp-shop.solitary-hall-4588.workers.dev; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; script-src 'self'; connect-src 'self' https://rp-shop.solitary-hall-4588.workers.dev https://rp-shop.solitary-hall-4588.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/theme.js"></script>
+<script src="/js/site.js" defer></script>
 </head>
-<body>
+<body data-api="https://rp-shop.solitary-hall-4588.workers.dev" data-page="beheer" data-root="/">
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="RP Products, naar de homepagina">
     <img class="logo-z" src="/img/rp-logo.png" alt="" width="49" height="34">
     <img class="logo-w" src="/img/rp-logo-wit.png" alt="" width="49" height="34">
     <span>RP Products</span></a>
   <button type="button" id="theme" class="themebtn" hidden title="Licht of donker"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
-  <nav aria-label="Hoofdmenu"><a href="/">Home</a><a href="/schermschakelaar">Schermschakelaar</a><a href="/smart-home">Smart home</a><a href="/handleiding">Handleiding</a><a href="/car-audio">Car audio</a><a href="/support">Hulp</a><a href="/contact">Contact</a></nav>
+  <nav aria-label="Hoofdmenu"><a href="/" data-page="index">Home</a><a href="/schermschakelaar" data-page="schermschakelaar">Schermschakelaar</a><a href="/smart-home" data-page="smart-home">Smart home</a><a href="/handleiding" data-page="handleiding">Handleiding</a><a href="/car-audio" data-page="car-audio">Car audio</a><a href="/support" data-page="support">Hulp</a><a href="/contact" data-page="contact">Contact</a><a href="/shop" data-page="shop" hidden>Shop</a></nav>
 </div></header>
 <main>
 
@@ -44,6 +45,7 @@
         <a href="#verzending" data-tab="verzending">Verzending en levertijd</a>
         <a href="#korting" data-tab="korting">Kortingscodes</a>
         <a href="#winkel" data-tab="winkel">Winkel en betalen</a>
+        <a href="#paginas" data-tab="paginas">Pagina's</a>
         <a href="#diagnoses" data-tab="diagnoses">Diagnoses <span class="n" id="n-diag"></span></a>
       </nav>
       <p class="small"><a href="/shop" target="_blank" rel="noopener">Winkel bekijken ↗</a></p>
@@ -123,6 +125,21 @@
           <div class="fields one mt"><label>Melding als de winkel dicht is<input data-k="shop.closedMsg" maxlength="200"></label></div>
         </div>
         <div class="card mt">
+          <h2>Banner in de winkel</h2>
+          <label class="check"><input type="checkbox" data-k="shop.promo.on"><span>Banner tonen op de startpagina van de winkel</span></label>
+          <div class="fields mt">
+            <label>Klein kopje<input data-k="shop.promo.tag" maxlength="60"></label>
+            <label>Titel<input data-k="shop.promo.title" maxlength="80"></label>
+          </div>
+          <div class="fields one"><label>Tekst<textarea data-k="shop.promo.text" maxlength="300" rows="2"></textarea></label></div>
+          <div class="fields">
+            <label>Knoptekst<input data-k="shop.promo.button" maxlength="40"></label>
+            <label>Knop gaat naar<select data-k="shop.promo.link" id="promo-link"></select></label>
+            <label>Foto<select data-k="shop.promo.image" id="promo-image"></select></label>
+            <div class="promo-thumb"><img id="promo-preview" alt="" width="160" height="120"></div>
+          </div>
+        </div>
+        <div class="card mt">
           <h2>Mededeling bovenaan de winkel</h2>
           <div class="fields one"><label>Tekst (leeg = geen balk)<input data-k="shop.announce" maxlength="160" placeholder="Bijvoorbeeld: Bestel vóór 18 december, dan heb je het voor kerst in huis"></label></div>
         </div>
@@ -143,11 +160,33 @@
         </div>
       </section>
 
+      <section class="apane" id="pane-paginas" hidden>
+        <h1>Pagina's</h1>
+        <p class="small mut">Zet pagina's aan of uit (uit = verdwijnt uit het menu en toont een melding) en pas de indeling aan met blokken, net als een dashboard in Home Assistant.</p>
+        <p class="warnbox" id="site-warn" hidden></p>
+        <div class="card"><table class="atable" id="page-table"><thead><tr><th>Pagina</th><th>Aan</th><th>Indeling</th><th></th></tr></thead><tbody></tbody></table></div>
+        <p class="small" id="site-msg"></p>
+      </section>
+
       <section class="apane" id="pane-diagnoses" hidden>
         <h1>Diagnoses</h1>
         <p class="small mut">Rapporten die klanten vanuit de app sturen. Ze worden na 180 dagen verwijderd.</p>
         <div id="diag-list"><p class="mut small">Laden…</p></div>
       </section>
+    </div>
+    <div class="peditor" id="peditor" hidden>
+      <div class="ptool">
+        <b id="pe-title">Pagina bewerken</b>
+        <div class="seg" role="group" aria-label="Scherm"><button type="button" class="on" data-w="100%">Computer</button><button type="button" data-w="400px">Telefoon</button></div>
+        <span class="small mut" id="pe-msg"></span>
+        <button type="button" class="btn alt" id="pe-reset">Standaardindeling</button>
+        <button type="button" class="btn alt" id="pe-close">Sluiten</button>
+        <button type="button" class="btn" id="pe-save">Opslaan</button>
+      </div>
+      <div class="pbodyed">
+        <div class="pframe"><iframe id="pe-frame" title="Voorbeeld van de pagina"></iframe></div>
+        <aside class="pside" id="pe-side"><p class="mut small">Klik in de pagina op ✎ om een blok te bewerken, of op ＋ om een blok toe te voegen. Met ▲▼ verplaats je blokken, en vaste blokken kun je verbergen.</p></aside>
+      </div>
     </div>
     <div class="savebar" id="savebar" hidden>
       <span id="save-msg">Je hebt wijzigingen die nog niet zijn opgeslagen.</span>
@@ -162,14 +201,15 @@
 <footer><div class="wrap">
   <div><h3>RP Products</h3><p class="small">Slimme producten voor je smart home, ontworpen en gebouwd in Nederland. RP Products is een merk van RP AudioSystems: car audio, multimedia, navigatie en bluetooth.</p></div>
   <div><h3>Pagina's</h3><ul>
-    <li><a href="/schermschakelaar">Schermschakelaar</a></li>
-    <li><a href="/smart-home">Smart home</a></li>
-    <li><a href="/handleiding">Handleiding</a></li>
-    <li><a href="/support">Hulp &amp; vragen</a></li>
-    <li><a href="/car-audio">Car audio &amp; inbouw</a></li>
-    <li><a href="/privacy">Privacybeleid</a></li>
-    <li><a href="/voorwaarden">Algemene voorwaarden</a></li>
-    <li><a href="/herroepen">Bestelling herroepen</a></li></ul></div>
+    <li><a href="/shop" data-page="shop" hidden>Winkel</a></li>
+    <li><a href="/schermschakelaar" data-page="schermschakelaar">Schermschakelaar</a></li>
+    <li><a href="/smart-home" data-page="smart-home">Smart home</a></li>
+    <li><a href="/handleiding" data-page="handleiding">Handleiding</a></li>
+    <li><a href="/support" data-page="support">Hulp &amp; vragen</a></li>
+    <li><a href="/car-audio" data-page="car-audio">Car audio &amp; inbouw</a></li>
+    <li><a href="/privacy" data-page="privacy">Privacybeleid</a></li>
+    <li><a href="/voorwaarden" data-page="voorwaarden">Algemene voorwaarden</a></li>
+    <li><a href="/herroepen" data-page="herroepen">Bestelling herroepen</a></li></ul></div>
   <div><h3>Contact</h3><ul>
     <li><a href="mailto:info@rpproducts.nl">info@rpproducts.nl</a></li>
     <li>KvK 74958119</li><li>btw-id NL002239610B86</li></ul></div>
