@@ -234,3 +234,31 @@ label.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--cyanT
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .themebtn .i-sun{display:block}:root:not([data-theme=light]) .themebtn .i-moon{display:none}}
 :root[data-theme=dark] .themebtn .i-sun{display:block}:root[data-theme=dark] .themebtn .i-moon{display:none}
 .badge.wd{background:#e5484d;color:#fff}
+/* winkel: 3D-prints met naam */
+.band.soft{background:var(--soft)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:24px 0 16px}
+@media(max-width:980px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.pgrid{grid-template-columns:1fr}}
+.pcard{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pcard h3{margin:4px 0 0;font-size:20px}
+.pcard p{margin:0}
+.pmedia .pmain{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;background:var(--soft)}
+.thumbs{display:flex;gap:8px;margin-top:8px}
+.thumb{padding:0;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;line-height:0}
+.thumb img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.thumb.on{border-color:var(--cyanT)}
+.pcard .opts{gap:8px}
+.pcard .swatch{min-height:40px;padding:4px 14px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.field select,.field textarea{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}
+.field select{height:46px;padding:0 14px}
+.field textarea{resize:vertical;min-height:46px}
+.padd{margin-top:auto}
+.cartbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:99px;font-weight:600;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.cartbar[hidden]{display:none}
+.cline{align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.cline>span:last-child{text-align:right;white-space:nowrap}
+.linkbtn.del{font-size:12px;color:var(--mut)}
+.cartbar{white-space:nowrap;font-size:15px}
+.cline>span:first-child{min-width:0;flex:1}
+.cline>span:last-child{flex:none}

@@ -10,6 +10,12 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
   const save = (c) => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* privémodus */ } };
   const COLORS = { wit: 'Wit', zwart: 'Zwart' };
+  const emptyCart = () => ({ items: [], install: false });
+  const cartOf = () => { const c = load(); return c && Array.isArray(c.items) ? c : emptyCart(); };
+  const colorName = (data, it) => (data && data.products[it.product] && data.products[it.product].colors[it.color]) || COLORS[it.color] || it.color;
+  const label = (p) => p.name + (p.unit && p.unit !== '1 stuk' ? ', ' + p.unit : '');
+  const splitNames = (t) => String(t || '').split(/[\n,;]+/).map((n) => n.trim()).filter(Boolean);
+  const checkoutUrl = () => './afrekenen' + (location.pathname.endsWith('.html') ? '.html' : '');
 
   async function prices() {
     const r = await fetch(API + '/api/products');
@@ -40,8 +46,64 @@
     };
     root.querySelectorAll('.qbtn').forEach((b) => b.addEventListener('click', () => stockLine()));
     $('add').addEventListener('click', () => {
-      save({ items: [{ product: 'schermschakelaar', color, qty }], install: $('install').checked });
-      location.href = './afrekenen' + (location.pathname.endsWith('.html') ? '.html' : '');
+      const c = cartOf();
+      const same = c.items.find((it) => it.product === 'schermschakelaar' && it.color === color);
+      if (same) same.qty = Math.min(9, same.qty + qty); else c.items.push({ product: 'schermschakelaar', color, qty });
+      c.install = c.install || $('install').checked;
+      save(c);
+      location.href = checkoutUrl();
+    });
+
+    // Winkelwagenbalk onderaan
+    const bar = () => {
+      const n = cartOf().items.reduce((a, it) => a + it.qty, 0);
+      $('cartbar').hidden = n === 0;
+      $('cart-count').textContent = String(n);
+    };
+    bar();
+
+    // 3D-prints met naam
+    const euroNl = (n) => euro(Number(n) || 0);
+    root.ownerDocument.querySelectorAll('.pcard').forEach((card) => {
+      const size = () => card.querySelector('input[type=radio]:checked').value;
+      const names = card.querySelector('.pnames');
+      const msg = card.querySelector('.pmsg');
+      const btn = card.querySelector('.padd');
+      card.querySelectorAll('.thumb').forEach((t) => t.addEventListener('click', () => {
+        card.querySelector('.pmain').src = t.dataset.src;
+        card.querySelectorAll('.thumb').forEach((x) => x.classList.toggle('on', x === t));
+      }));
+      const refresh = () => {
+        if (!data) return;
+        const p = data.products[size()];
+        card.querySelector('.pprice').textContent = p.price > 0 ? euroNl(p.price) : 'Prijs volgt';
+        card.querySelectorAll('[data-price]').forEach((el) => {
+          const q = data.products[el.dataset.price];
+          el.textContent = q && q.price > 0 ? euroNl(q.price) : '';
+        });
+        card.querySelector('.pnames-label').textContent = p.names === 1 ? 'Naam' : `${p.names} namen`;
+        names.rows = Math.min(6, Math.max(2, p.names / 2));
+        names.placeholder = p.names === 1 ? 'Bijvoorbeeld: Emma' : 'Eén naam per regel, bijvoorbeeld:\nEmma\nSanne';
+        const got = splitNames(names.value);
+        const long = got.filter((n) => n.length > data.nameMax);
+        card.querySelector('.pnames-hint').textContent = long.length
+          ? `Te lang (max. ${data.nameMax} tekens): ${long.join(', ')}`
+          : `${got.length} van ${p.names} ingevuld · maximaal ${data.nameMax} tekens per naam`;
+        btn.disabled = !(p.price > 0) || got.length !== p.names || long.length > 0;
+      };
+      card.querySelectorAll('input[type=radio]').forEach((r) => r.addEventListener('change', refresh));
+      names.addEventListener('input', refresh);
+      btn.addEventListener('click', () => {
+        const c = cartOf();
+        c.items.push({ product: size(), color: card.querySelector('.pcolor').value, qty: 1, text: splitNames(names.value).join('\n') });
+        save(c);
+        names.value = '';
+        refresh();
+        msg.textContent = 'Toegevoegd aan je winkelwagen.';
+        setTimeout(() => { msg.textContent = ''; }, 3000);
+        bar();
+      });
+      card._refresh = refresh;
     });
     prices().then((d) => {
       data = d;
@@ -55,6 +117,8 @@
       }
       $('install-price').textContent = d.install.price > 0 ? '+ ' + euro(d.install.price) : '';
       stockLine();
+      if ($('print-time')) $('print-time').textContent = d.printTime;
+      document.querySelectorAll('.pcard').forEach((c) => c._refresh && c._refresh());
     }).catch(() => { $('price').textContent = 'Prijs nu niet beschikbaar'; });
     show();
   }
@@ -64,7 +128,7 @@
     const cart = load();
     const form = $('order');
     let data = null;
-    if (!cart) {
+    if (!cart || !Array.isArray(cart.items) || !cart.items.length) {
       $('lines').innerHTML = '<p class="mut">Je winkelwagen is leeg.</p>';
       return;
     }
@@ -81,21 +145,37 @@
       const lines = $('lines');
       lines.replaceChildren();
       let total = 0;
-      for (const it of cart.items) {
+      if (!cart.items.length) { lines.innerHTML = '<p class="mut">Je winkelwagen is leeg.</p>'; $('pay').disabled = true; $('totals').replaceChildren(); return; }
+      const hasSwitch = cart.items.some((it) => data.products[it.product] && data.products[it.product].kind === 'switch');
+      $('install-row').hidden = !hasSwitch;
+      if (!hasSwitch) { $('install').checked = false; cart.install = false; save(cart); }
+      cart.items.forEach((it, idx) => {
         const p = data.products[it.product];
-        const row = document.createElement('p');
-        row.className = 'line';
+        if (!p) return;
+        const row = document.createElement('div');
+        row.className = 'line cline';
         const name = document.createElement('span');
-        name.textContent = `${it.qty}× ${p.name} (${COLORS[it.color] || it.color})`;
+        name.textContent = `${it.qty}× ${label(p)} (${colorName(data, it)})`;
+        if (it.text) {
+          const nm = document.createElement('small');
+          nm.className = 'mut';
+          nm.textContent = 'Namen: ' + splitNames(it.text).join(', ');
+          name.append(document.createElement('br'), nm);
+        }
         const amt = document.createElement('span');
         amt.textContent = euro(it.qty * p.price);
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'linkbtn del'; del.textContent = 'Verwijderen';
+        del.addEventListener('click', () => { cart.items.splice(idx, 1); save(cart); render(); });
+        amt.append(document.createElement('br'), del);
         row.append(name, amt);
         lines.append(row);
         total += it.qty * p.price;
-      }
+      });
+      const ship = hasSwitch ? (data.shipping[country] || 0) : (data.shippingSmall[country] || 0);
       const t = [];
       if (cart.install) { t.push(['Installatie', data.install.price]); total += data.install.price; }
-      t.push(['Verzending', data.shipping[country] || 0]); total += data.shipping[country] || 0;
+      t.push([hasSwitch ? 'Verzending' : 'Verzending (brievenbuspakje)', ship]); total += ship;
       t.push(['Totaal (incl. btw)', total]);
       const box = $('totals');
       box.replaceChildren();
@@ -107,7 +187,8 @@
         r.append(a, b); box.append(r);
       });
       $('install-price').textContent = data.install.price > 0 ? '+ ' + euro(data.install.price) : '';
-      const ready = data.products.schermschakelaar.price > 0;
+      const ready = cart.items.every((it) => data.products[it.product] && data.products[it.product].price > 0);
+      $('co-personal').hidden = !cart.items.some((it) => it.text);
       $('pay').disabled = !ready || !$('agree').checked;
       const m = form.querySelector('input[name=method]:checked');
       $('pay').textContent = 'Bestellen en betalen met ' + (m ? m.parentElement.textContent.trim() : 'iDEAL');
@@ -116,7 +197,10 @@
       const want = cart.items.filter((it) => it.product === 'schermschakelaar').reduce((n, it) => n + it.qty, 0);
       const have = data.products.schermschakelaar.stock || 0;
       const st = $('co-stock');
-      if (st && ready) {
+      if (st && ready && !want) {
+        st.className = 'stock mto';
+        st.textContent = `● Wordt speciaal voor je geprint, klaar in ${data.printTime}`;
+      } else if (st && ready) {
         st.className = 'stock ' + (want <= have ? 'in' : 'mto');
         st.textContent = want <= have
           ? '● Op voorraad, binnen 1 tot 3 werkdagen verzonden'
