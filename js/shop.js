@@ -32,7 +32,7 @@
   const skusOf = (gid) => Object.entries(data.products).filter(([, p]) => p.group === gid).map(([k, p]) => ({ id: k, ...p }));
   const minPrice = (gid) => { const ps = skusOf(gid).map((p) => p.price).filter((n) => n > 0); return ps.length ? Math.min(...ps) : 0; };
   const onSale = (gid) => skusOf(gid).some((p) => p.compare > p.price && p.price > 0);
-  const isPrint = (gid) => skusOf(gid).some((p) => p.kind === 'print');
+  const isPrint = (gid) => skusOf(gid).some((p) => p.kind === 'print' || p.kind === 'card');
   const inStock = (gid) => skusOf(gid).some((p) => p.kind === 'switch' && p.stock > 0);
   const catById = (id) => data.categories.find((c) => c.id === id);
   const inCat = (g, cid) => { if (!cid) return true; const c = catById(g.category); return Boolean(c) && (c.id === cid || c.parent === cid); };
@@ -101,8 +101,9 @@
       info.append(t, el('span', 'small mut', p.colors[it.color] || it.color));
       if (!p.colors[it.color]) info.append(el('span', 'small warn', 'Deze kleur is niet meer te koop'));
       if (it.text) info.append(el('span', 'small mut', 'Namen: ' + splitNames(it.text).join(', ')));
+      if (it.card) info.append(el('span', 'small mut', `QR: ${it.card.qr} · ${it.card.lines.filter(Boolean).join(' / ')}`));
       const right = el('div', 'cright');
-      if (p.kind === 'print') right.append(el('span', 'small mut', `${it.qty}×`));
+      if (p.kind === 'print' || p.kind === 'card') right.append(el('span', 'small mut', `${it.qty}×`));
       else {
         const q = el('div', 'qty sm');
         const minus = el('button', 'qbtn', '−'); minus.type = 'button'; minus.setAttribute('aria-label', 'Eén minder');
@@ -283,7 +284,7 @@
       }
       document.title = g.title + ' · Winkel · RP Products';
       crumbs([...catTrail(g.category), [g.title, '']]);
-      const skus = skusOf(gid).sort((a, b) => a.price - b.price);
+      const skus = skusOf(gid).sort((a, b) => (a.price || 1e9) - (b.price || 1e9));
       sku = skus[0].id;
       $('p-title').textContent = g.title;
       $('p-short').textContent = g.short;
@@ -342,8 +343,11 @@
         l.append(i, el('span', '', unitLabel(p) || '1 stuk'), el('span', 'mut small', p.price > 0 ? euro(p.price) : ''));
         return l;
       }));
-      $('p-qty-box').hidden = print;
-      $('p-names-box').hidden = !print;
+      const isCard = skus.some((p) => p.kind === 'card');
+      $('p-qty-box').hidden = print || isCard;
+      $('p-names-box').hidden = !print || isCard;
+      $('p-card-box').hidden = !isCard;
+      if (isCard) setupCard();
       $('p-install-box').hidden = !skus.some((p) => p.kind === 'switch') || !(data.install.price > 0);
       $('p-install-price').textContent = data.install.price > 0 ? '+ ' + euro(data.install.price) : '';
       // gerelateerd
@@ -354,6 +358,30 @@
       $('related').replaceChildren(...more.map(card));
       refresh();
     };
+    // Visitekaartje: live voorbeeld en controle
+    let side = 'front', logo = null, cardTimer = 0;
+    const cardData = () => ({ type: $('p-qr-type').value, qr: $('p-qr').value.trim(), lines: [$('p-l1').value, $('p-l2').value, $('p-l3').value].map((x) => x.trim()), color });
+    const drawCard = () => {
+      clearTimeout(cardTimer);
+      cardTimer = setTimeout(async () => {
+        if (!window.RPCard) return;
+        await RPCard.fonts(); logo = logo || await RPCard.loadLogo(ROOT);
+        const d = cardData();
+        const show = { ...d, qr: d.qr || 'rpproducts.nl', lines: d.lines[0] ? d.lines : ['Je naam', 'Functie of bedrijf', '06 12345678'] };
+        try { RPCard.preview(show, side, logo, $('p-card-canvas')); } catch (e) { $('p-card-msg').textContent = e.message; }
+      }, 120);
+    };
+    function setupCard() {
+      const lab = () => { const t = RPCard.QR_TYPES[$('p-qr-type').value]; $('p-qr-label').textContent = t.label; $('p-qr').placeholder = t.ph; };
+      lab();
+      $('p-qr-type').addEventListener('change', () => { lab(); refresh(); drawCard(); });
+      ['p-qr', 'p-l1', 'p-l2', 'p-l3'].forEach((id) => $(id).addEventListener('input', () => { refresh(); drawCard(); }));
+      document.querySelectorAll('#p-card-box .seg button').forEach((b) => b.addEventListener('click', () => {
+        side = b.dataset.side; document.querySelectorAll('#p-card-box .seg button').forEach((x) => x.classList.toggle('on', x === b)); drawCard();
+      }));
+      drawCard();
+    }
+    page.cardData = cardData; page.drawCard = drawCard;
     const refresh = () => {
       const p = data.products[sku];
       if (!p) return;
@@ -376,7 +404,7 @@
       }));
       // voorraad en levertijd
       const st = $('p-stock');
-      if (p.kind === 'print') { st.className = 'stock mto'; st.textContent = `● Speciaal voor je geprint, klaar in ${data.shop.printTime}`; }
+      if (p.kind !== 'switch') { st.className = 'stock mto'; st.textContent = `● Speciaal voor je geprint, klaar in ${data.shop.printTime}`; }
       else if (qty <= p.stock) { st.className = 'stock in'; st.textContent = `● Op voorraad, binnen ${data.shop.shipTime} verzonden`; }
       else { st.className = 'stock mto'; st.textContent = `● Wordt gemaakt op bestelling, levertijd ongeveer ${data.shop.leadTime}`; }
       $('p-qty').textContent = String(qty);
@@ -392,6 +420,13 @@
           : `${names.length} van ${p.names} ingevuld · maximaal ${data.shop.nameMax} tekens per naam`;
         ok = ok && names.length === p.names && !long.length;
       }
+      if (p.kind === 'card' && window.RPCard) {
+        const d = cardData();
+        const err = d.qr || d.lines[0] ? RPCard.check(d) : 'Vul de QR-code en je naam in';
+        $('p-card-msg').textContent = err ? err : 'Ziet het er goed uit? Dan kun je hem in je winkelwagen doen.';
+        ok = ok && !err;
+        drawCard();
+      }
       $('p-add').disabled = !ok;
       $('p-msg').textContent = !data.shop.open ? data.shop.closedMsg : p.price > 0 ? '' : 'Bestellen kan zodra de prijs bekend is.';
     };
@@ -402,7 +437,10 @@
     $('p-add').addEventListener('click', () => {
       const p = data.products[sku];
       const c = cartOf();
-      if (p.kind === 'print') {
+      if (p.kind === 'card') {
+        const d = cardData();
+        c.items.push({ product: sku, color, qty: 1, card: { type: d.type, qr: d.qr, lines: d.lines } });
+      } else if (p.kind === 'print') {
         c.items.push({ product: sku, color, qty: 1, text: splitNames($('p-names').value).join('\n') });
         $('p-names').value = '';
       } else {
@@ -516,7 +554,7 @@
       totalsInto($('totals'), rows);
       $('install-price').textContent = data.install.price > 0 ? '+ ' + euro(data.install.price) : '';
       const ready = cart.items.every((it) => data.products[it.product] && data.products[it.product].price > 0 && data.products[it.product].colors[it.color]);
-      $('co-personal').hidden = !cart.items.some((it) => it.text);
+      $('co-personal').hidden = !cart.items.some((it) => it.text || it.card);
       $('pay').disabled = !ready || !$('agree').checked || !data.shop.open;
       const m = form.querySelector('input[name=method]:checked');
       $('pay').textContent = 'Bestellen en betalen met ' + (m ? m.parentElement.textContent.trim() : 'iDEAL');
@@ -570,7 +608,22 @@
       $('pay').disabled = true;
       $('pay-msg').textContent = 'Je gaat zo naar de betaalpagina van Mollie…';
       try {
+        // visitekaartjes: printbestand en voorbeeld maken
+        const files = [];
+        if (cart.items.some((it) => it.card) && window.RPCard) {
+          $('pay-msg').textContent = 'Je visitekaartje wordt klaargemaakt voor de printer…';
+          await RPCard.fonts(); const logo = await RPCard.loadLogo(ROOT);
+          for (let i = 0; i < cart.items.length; i++) {
+            const it = cart.items[i]; if (!it.card) continue;
+            const dd = { ...it.card, color: it.color };
+            const stl = RPCard.makeSTL(dd, logo);
+            const cv = document.createElement('canvas'); cv.width = 850; cv.height = 550; RPCard.preview(dd, 'front', logo, cv);
+            files.push({ item: i, stl: RPCard.b64(stl.buf), png: cv.toDataURL('image/png').split(',')[1] });
+          }
+          $('pay-msg').textContent = 'Je gaat zo naar de betaalpagina van Mollie…';
+        }
         const d = await api('/api/checkout', {
+          files,
           items: cart.items, install: cart.install, method: f.method, code: code.applied ? code.applied.code : '',
           customer: { firstName: f.firstName, lastName: f.lastName, email: f.email, phone: f.phone || '', country: f.country, postcode: f.postcode, number: f.number, street: f.street, city: f.city },
         });

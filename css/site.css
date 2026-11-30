@@ -506,3 +506,13 @@ a.pcard .pmedia img,.gmain img{height:auto}
 .pvideo video{width:100%;border-radius:22px;background:#0b0c0f;display:block;aspect-ratio:16/9}
 @media(max-width:600px){.pvideo video{aspect-ratio:9/16;max-height:85vh}}
 .band.footnote{padding-top:0;padding-bottom:24px}.band.footnote p{margin:0}
+/* visitekaartje-ontwerper */
+.cardbox{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--soft)}
+.cardprev{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 12px,var(--bg) 12px,var(--bg) 24px);border-radius:14px;padding:18px}
+.cardprev canvas{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;align-self:flex-start;background:var(--bg)}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:99px;font:inherit;font-size:14px;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.cardbox .fields{margin:0}
+.cdot[data-c=wit-zwart]{background:linear-gradient(135deg,#fff 50%,#1c1d20 50%)}
+.cdot[data-c=zwart-wit]{background:linear-gradient(135deg,#1c1d20 50%,#fff 50%)}

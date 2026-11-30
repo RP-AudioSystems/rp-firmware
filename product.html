@@ -47,6 +47,20 @@
       <p class="stock" id="p-stock"></p>
       <fieldset class="opts" id="p-sizes-box" hidden><legend>Uitvoering</legend><div class="chips" id="p-sizes"></div></fieldset>
       <fieldset class="opts" id="p-colors-box" hidden><legend>Kleur: <span id="p-color-name"></span></legend><div class="chips" id="p-colors"></div></fieldset>
+      <div class="cardbox" id="p-card-box" hidden>
+        <div class="cardprev"><canvas id="p-card-canvas" width="850" height="550" aria-label="Voorbeeld van je visitekaartje"></canvas></div>
+        <div class="seg" role="group" aria-label="Kant"><button type="button" class="on" data-side="front">Voorkant</button><button type="button" data-side="back">Achterkant</button></div>
+        <div class="fields">
+          <label>QR-code naar<select id="p-qr-type"><option value="url">Website</option><option value="tel">Telefoon</option><option value="mail">E-mail</option><option value="text">Tekst</option></select></label>
+          <label><span id="p-qr-label">Website</span><input id="p-qr" maxlength="100" autocomplete="off"></label>
+        </div>
+        <div class="fields one">
+          <label>Naam<input id="p-l1" maxlength="32" autocomplete="off" placeholder="Bijvoorbeeld: Robert Waalkens"></label>
+          <label>Regel 2 (functie of bedrijf)<input id="p-l2" maxlength="32" autocomplete="off"></label>
+          <label>Regel 3 (telefoon, e-mail of iets anders)<input id="p-l3" maxlength="32" autocomplete="off"></label>
+        </div>
+        <p class="small mut" id="p-card-msg"></p>
+      </div>
       <label class="field" id="p-names-box" hidden><span id="p-names-label">Naam</span>
         <textarea id="p-names" rows="2" maxlength="400" autocomplete="off"></textarea>
         <span class="small mut" id="p-names-hint"></span></label>
@@ -93,7 +107,7 @@
   </div>
 </aside>
 </div>
-<script src="/js/shop.js" defer></script>
+<script src="/js/card.js" defer></script><script src="/js/shop.js" defer></script>
 </main>
 <footer><div class="wrap">
   <div><h3>RP Products</h3><p class="small">Slimme producten voor je smart home, ontworpen en gebouwd in Nederland. RP Products is een merk van RP AudioSystems: car audio, multimedia, navigatie en bluetooth.</p></div>

@@ -260,6 +260,7 @@
   let orders = [];
   const NICE = (k) => (full && full.products[k] ? full.products[k].name + (full.products[k].unit && full.products[k].unit !== '1 stuk' ? ` (${full.products[k].unit})` : '') : k);
   const state = (o) => (o.withdrawn ? 'withdrawn' : o.done ? 'done' : o.track ? 'shipped' : 'open');
+  function download(blob, name) { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); }
   function orderCard(o) {
     const c = el('div', 'card ocard');
     const head = el('div', 'ohead');
@@ -271,6 +272,7 @@
     if (o.install) tags.append(el('span', 'badge', 'Installatie'));
     if (o.items.some((it) => it.names)) tags.append(el('span', 'badge', 'Met naam'));
     if (o.code) tags.append(el('span', 'badge', `Code ${o.code}`));
+    if (o.items.some((it) => it.card)) tags.append(el('span', 'badge', 'Visitekaartje'));
     const grid = el('div', 'ogrid');
     const what = el('div');
     what.append(el('p', 'small mut', 'Bestelling'));
@@ -278,6 +280,20 @@
     for (const it of o.items) {
       const li = el('li', '', `${it.qty}× ${NICE(it.product)}${it.color ? ' · ' + ((full.products[it.product] && (full.products[it.product].allColors || {})[it.color]) || it.color) : ''}`);
       if (it.names) li.append(el('br'), el('span', 'small mut', 'Namen: ' + it.names.join(', ')));
+      if (it.card) {
+        li.append(el('br'), el('span', 'small mut', `QR (${it.card.type}): ${it.card.qr} · ${it.card.lines.filter(Boolean).join(' / ')}`), el('br'));
+        const dl = el('button', 'linkbtn small', 'STL opnieuw maken en downloaden'); dl.type = 'button';
+        dl.addEventListener('click', async () => {
+          dl.textContent = 'Bezig…';
+          try {
+            await RPCard.fonts(); const logo = await RPCard.loadLogo(ROOT);
+            const r = RPCard.makeSTL({ ...it.card, color: it.color }, logo);
+            download(new Blob([r.buf], { type: 'model/stl' }), `visitekaartje-${o.ref}-${(it.card.lines[0] || 'kaart').replace(/[^\w]+/g, '-')}.stl`);
+            dl.textContent = 'STL opnieuw maken en downloaden';
+          } catch (e) { dl.textContent = e.message; }
+        });
+        li.append(dl);
+      }
       ul.append(li);
     }
     what.append(ul);
