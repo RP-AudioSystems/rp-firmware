@@ -645,7 +645,7 @@
     $('login-msg').textContent = 'Bezig…';
     try {
       const d = await call({ check: true });
-      try { sessionStorage.setItem(KEY, pw); } catch { /* niets */ }
+      try { sessionStorage.setItem(KEY, pw); localStorage.setItem('rp-beheer-ingelogd', '1'); } catch { /* niets */ }
       $('login').hidden = true;
       $('admin').hidden = false;
       try { meta = await fetch(ROOT + 'js/site-meta.json').then((r) => r.json()); } catch { meta = { pages: [], media: [] }; }
@@ -663,6 +663,7 @@
   }
   function logout(msg) {
     pw = '';
+    try { localStorage.removeItem('rp-beheer-ingelogd'); } catch { /* niets */ }
     try { sessionStorage.removeItem(KEY); } catch { /* niets */ }
     $('admin').hidden = true; $('login').hidden = false;
     $('login-msg').textContent = msg || '';

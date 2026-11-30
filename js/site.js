@@ -20,7 +20,7 @@
       if (p in on) a.hidden = !on[p];
     });
     const key = { product: 'shop', winkelwagen: 'shop', afrekenen: 'shop' }[SLUG] || SLUG;
-    let admin = false; try { admin = Boolean(sessionStorage.getItem('rp-beheer')); } catch { admin = false; }
+    let admin = false; try { admin = localStorage.getItem('rp-beheer-ingelogd') === '1'; } catch { admin = false; }
     if (!EDIT && key in on && !on[key] && main && admin) {
       // ingelogd in beheer (in dit tabblad): je ziet de pagina wel, met een melding
       const n = el('p', 'blk-notice amber', 'Deze pagina staat uit in beheer. Alleen jij ziet hem, omdat je bent ingelogd.');
