@@ -36,18 +36,23 @@
   <form id="prices" class="card" hidden novalidate>
     <h2>Prijzen (in euro, inclusief btw)</h2>
     <p class="small mut">0 betekent: nog niet te koop. Laatst gewijzigd: <span id="updated">nog nooit</span>.</p>
+    <div class="fields" id="p-products"></div>
+    <h2>Installatie en verzending</h2>
     <div class="fields">
-      <label>Schermschakelaar<input id="p-schakelaar" inputmode="decimal" required></label>
       <label>Installatie (alleen NL)<input id="p-install" inputmode="decimal" required></label>
       <label>Verzending Nederland<input id="p-nl" inputmode="decimal" required></label>
       <label>Verzending België<input id="p-be" inputmode="decimal" required></label>
       <label>Verzending Luxemburg<input id="p-lu" inputmode="decimal" required></label>
+      <label>Brievenbuspakje NL (alleen prints)<input id="s-nl" inputmode="decimal" required></label>
+      <label>Brievenbuspakje BE<input id="s-be" inputmode="decimal" required></label>
+      <label>Brievenbuspakje LU<input id="s-lu" inputmode="decimal" required></label>
     </div>
     <h2>Voorraad</h2>
     <p class="small mut">Aantal kant-en-klaar op de plank. Bij 0 toont de shop "Wordt gemaakt op bestelling" met de levertijd hieronder. Na elke betaalde bestelling telt de voorraad vanzelf af.</p>
     <div class="fields">
       <label>Schermschakelaar op voorraad<input id="s-schakelaar" inputmode="numeric" required></label>
       <label>Levertijd bij maken op bestelling<input id="lead" maxlength="40" placeholder="2 tot 3 weken" required></label>
+      <label>Levertijd 3D-prints met naam<input id="print-time" maxlength="40" placeholder="1 tot 2 werkdagen" required></label>
     </div>
     <button type="submit" class="btn big">Opslaan</button>
     <p class="small mut" id="save-msg"></p>

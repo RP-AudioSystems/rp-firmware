@@ -23,7 +23,19 @@
   }
 
   function fill(d) {
-    $('p-schakelaar').value = nl(d.products.schermschakelaar.price);
+    const box = $('p-products');
+    box.replaceChildren();
+    for (const [k, p] of Object.entries(d.products)) {
+      const l = document.createElement('label');
+      l.textContent = p.name + (p.unit && p.unit !== '1 stuk' ? ', ' + p.unit : '');
+      const i = document.createElement('input');
+      i.inputMode = 'decimal'; i.required = true; i.dataset.key = k; i.value = nl(p.price);
+      l.append(i); box.append(l);
+    }
+    $('s-nl').value = nl(d.shippingSmall.NL);
+    $('s-be').value = nl(d.shippingSmall.BE);
+    $('s-lu').value = nl(d.shippingSmall.LU);
+    $('print-time').value = d.printTime || '';
     $('p-install').value = nl(d.install.price);
     $('p-nl').value = nl(d.shipping.NL);
     $('p-be').value = nl(d.shipping.BE);
@@ -42,12 +54,13 @@
   const when = (iso) => (iso ? new Date(iso).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
   function orderHtml(o) {
-    const what = o.items.map((it) => `${it.qty}× ${it.product === 'schermschakelaar' ? 'Schermschakelaar' : it.product}`).join(', ');
+    const nice = { schermschakelaar: 'Schermschakelaar', kerstbal_1: 'Kerstbal', kerstbal_3: 'Kerstballen (3)', sleutelhanger_1: 'Sleutelhanger', sleutelhanger_3: 'Sleutelhangers (3)', plaatskaartjes_6: 'Plaatskaartjes (6)', plaatskaartjes_12: 'Plaatskaartjes (12)' };
+    const what = o.items.map((it) => `${it.qty}× ${nice[it.product] || it.product}${it.color ? ' ' + it.color : ''}${it.names ? ' — ' + it.names.join(', ') : ''}`).join('<br>');
     const tags = (o.mto ? '<span class="badge">Op bestelling maken</span>' : '') + (o.install ? '<span class="badge">Installatie</span>' : '') + (o.withdrawn ? `<span class="badge wd">Herroepen ${esc(when(o.withdrawn))}</span>` : '');
     const ship = o.track
       ? `<p class="ok">Verzonden ${esc(when(o.shipped))} · ${esc(o.track)}</p>`
       : `<form class="ship" data-ref="${esc(o.ref)}"><input name="code" placeholder="DHL-code" autocomplete="off" required><button class="btn" type="submit">Verzonden</button></form><p class="small mut" data-msg></p>`;
-    return `<div class="order"><div class="ohead"><b>${esc(o.ref)}</b><span>${esc(euro(o.total))}</span></div><div class="meta">${esc(o.name)} · ${esc(when(o.created))}<br>${esc(what)}${tags}</div>${ship}</div>`;
+    return `<div class="order"><div class="ohead"><b>${esc(o.ref)}</b><span>${esc(euro(o.total))}</span></div><div class="meta">${esc(o.name)} · ${esc(when(o.created))}<br>${what.split('<br>').map(esc).join('<br>')}${tags}</div>${ship}</div>`;
   }
 
   async function loadOrders() {
@@ -95,14 +108,16 @@
   $('prices').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const v = {
-      products: { schermschakelaar: num($('p-schakelaar').value) },
+      products: Object.fromEntries([...$('p-products').querySelectorAll('input')].map((i) => [i.dataset.key, num(i.value)])),
+      shippingSmall: { NL: num($('s-nl').value), BE: num($('s-be').value), LU: num($('s-lu').value) },
+      printTime: $('print-time').value.trim(),
       install: num($('p-install').value),
       shipping: { NL: num($('p-nl').value), BE: num($('p-be').value), LU: num($('p-lu').value) },
       stock: { schermschakelaar: Math.trunc(num($('s-schakelaar').value)) },
       leadTime: $('lead').value.trim(),
     };
     if (!(v.stock.schermschakelaar >= 0)) { $('save-msg').textContent = 'Vul bij voorraad een aantal in, bijvoorbeeld 0 of 5.'; return; }
-    const all = [v.products.schermschakelaar, v.install, v.shipping.NL, v.shipping.BE, v.shipping.LU];
+    const all = [...Object.values(v.products), v.install, v.shipping.NL, v.shipping.BE, v.shipping.LU, v.shippingSmall.NL, v.shippingSmall.BE, v.shippingSmall.LU];
     if (all.some((n) => !Number.isFinite(n) || n < 0)) { $('save-msg').textContent = 'Vul overal een bedrag in, bijvoorbeeld 149,95 of 0.'; return; }
     $('save-msg').textContent = 'Opslaan…';
     try {
