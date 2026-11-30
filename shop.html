@@ -22,105 +22,77 @@
   <nav aria-label="Hoofdmenu"><a href="/">Home</a><a href="/schermschakelaar">Schermschakelaar</a><a href="/smart-home">Smart home</a><a href="/handleiding">Handleiding</a><a href="/car-audio">Car audio</a><a href="/support">Hulp</a><a href="/contact">Contact</a></nav>
 </div></header>
 <main>
+<div id="shop" data-page="catalog" data-api="https://rp-shop.solitary-hall-4588.workers.dev" data-root="/" data-shop="/shop" data-product="/product" data-cart="/winkelwagen" data-checkout="/afrekenen">
+<p class="announce" id="announce" hidden></p>
+<p class="closed" id="closed" hidden></p>
+<div class="shopbar"><div class="wrap">
+  <a class="shopname" href="/shop">Winkel</a>
+  <form class="search" id="search" role="search" action="/shop">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" name="q" id="q" placeholder="Zoek in de winkel" aria-label="Zoek in de winkel" autocomplete="off">
+  </form>
+  <button type="button" class="cartbtn" id="cartbtn" aria-haspopup="dialog" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="cb-label">Winkelwagen</span><span class="count" id="cart-count" hidden>0</span></button>
+</div></div>
 
-<section class="band"><div class="wrap shop" id="shop" data-page="product" data-api="https://rp-shop.solitary-hall-4588.workers.dev">
-  <div class="shop-media"><div class="scene"><svg viewBox="40 40 520 420" role="img" aria-label="De Schermschakelaar aan de muur, met drie oplichtende schermpjes">
-<defs>
-  <radialGradient id="light" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#f2a93b" stop-opacity=".28"/><stop offset="1" stop-color="#f2a93b" stop-opacity="0"/></radialGradient>
-  <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f2a93b" stop-opacity=".55"/><stop offset="1" stop-color="#f2a93b" stop-opacity="0"/></radialGradient>
-  <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef0f3"/></linearGradient>
-  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1e24"/><stop offset="1" stop-color="#06070a"/></linearGradient>
-  <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0b0c0f" flood-opacity=".22"/></filter>
-</defs>
-<g transform="translate(110 92)" filter="url(#sh)">
-  <rect class="plate" width="380" height="330" rx="44" fill="url(#plate)" stroke="#d8dde3"/>
-  <rect x="6" y="6" width="368" height="318" rx="40" fill="none" stroke="#fff" stroke-opacity=".9"/>
-</g>
-<g transform="translate(110 92)">
-  <!-- links: dimmen -->
-  <g transform="translate(24 104) scale(1.0833)"><g class="press p0">
-    <rect width="96" height="112" rx="9.2" fill="#d9dde2"/><rect x="6" y="6" width="84" height="100" rx="6.6" fill="url(#glass)"/>
-    <rect x="30" y="54" width="36" height="7" rx="3.5" fill="#00a3d9"/>
-    <text x="48" y="92" text-anchor="middle" font-size="11" fill="#9aa2ad" font-family="Poppins,sans-serif">Dimmen</text>
-  </g></g>
-  <!-- midden: lamp aan -->
-  <g transform="translate(138 104) scale(1.0833)">
-    <circle cx="48" cy="52" r="62" fill="url(#halo)" class="halo"/>
-    <g class="press p1">
-    <rect width="96" height="112" rx="9.2" fill="#d9dde2"/><rect x="6" y="6" width="84" height="100" rx="6.6" fill="url(#glass)"/>
-    <path class="lc" d="M33 58h30l-7-15h-16z" fill="#f2a93b"/><circle class="lc" cx="48" cy="64" r="5" fill="#f2a93b"/>
-    <path class="rays" d="M48 43v-7M36 72l-5 6M48 74v8M60 72l5 6M28 64h-6M68 64h6" stroke="#f2a93b" stroke-width="3" stroke-linecap="round"/>
-    <text class="lc" x="48" y="96" text-anchor="middle" font-size="11" fill="#f2a93b" font-family="Poppins,sans-serif">Keuken</text>
-    </g>
-  </g>
-  <!-- rechts: feller -->
-  <g transform="translate(252 104) scale(1.0833)"><g class="press p2">
-    <rect width="96" height="112" rx="9.2" fill="#d9dde2"/><rect x="6" y="6" width="84" height="100" rx="6.6" fill="url(#glass)"/>
-    <rect x="30" y="54" width="36" height="7" rx="3.5" fill="#00a3d9"/><rect x="44.5" y="39.5" width="7" height="36" rx="3.5" fill="#00a3d9"/>
-    <text x="48" y="92" text-anchor="middle" font-size="11" fill="#9aa2ad" font-family="Poppins,sans-serif">Feller</text>
-  </g></g>
-</g>
-</svg></div></div>
-  <div class="shop-buy">
-    <span class="tag">Werkt met Home Assistant</span>
-    <h1>Schermschakelaar</h1>
-    <p class="mut lead">Een slimme lichtschakelaar met drie displaytoetsen. Elke toets laat zien wat hij doet. Instellen doe je met de gratis app.</p>
-    <p class="price"><span id="price">Prijs wordt geladen…</span> <span class="mut small">incl. btw</span></p>
-    <p class="stock" id="stock"></p>
-    <fieldset class="opts"><legend>Kleur: <span id="color-name">Wit</span></legend>
-      <label class="swatch"><input type="radio" name="color" value="wit" checked><span class="dot dot-wit"></span>Wit</label>
-    </fieldset>
-    <div class="qty"><span>Aantal</span>
-      <button type="button" class="qbtn" data-step="-1" aria-label="Eén minder">−</button>
-      <output id="qty">1</output>
-      <button type="button" class="qbtn" data-step="1" aria-label="Eén meer">+</button>
+<section class="band shopband"><div class="wrap">
+  <button type="button" class="btn alt catbtn" id="catbtn" aria-expanded="false" aria-controls="sidenav">Categorieën en filters</button>
+  <div class="shoplayout">
+    <aside class="sidenav" id="sidenav" aria-label="Categorieën">
+      <h2 class="sidetitle">Categorieën</h2>
+      <nav class="cats" id="cats" aria-label="Categorieën"></nav>
+      <h2 class="sidetitle">Filters</h2>
+      <div class="filters">
+        <label class="check"><input type="checkbox" id="f-name"><span>Met eigen naam</span></label>
+        <label class="check"><input type="checkbox" id="f-sale"><span>In de aanbieding</span></label>
+        <label class="check"><input type="checkbox" id="f-stock"><span>Direct leverbaar</span></label>
+        <p class="small mut flabel">Prijs</p>
+        <label class="check"><input type="radio" name="f-price" value="0" checked><span>Alle prijzen</span></label>
+        <label class="check"><input type="radio" name="f-price" value="10"><span>Tot € 10</span></label>
+        <label class="check"><input type="radio" name="f-price" value="25"><span>Tot € 25</span></label>
+        <label class="check"><input type="radio" name="f-price" value="100"><span>Tot € 100</span></label>
+      </div>
+      <div class="sidebox">
+        <b>Hulp nodig?</b>
+        <p class="small mut">Mail naar <a href="mailto:info@rpproducts.nl">info@rpproducts.nl</a>, we helpen je graag.</p>
+      </div>
+    </aside>
+    <div class="catalog">
+      <nav class="crumbs" id="crumbs" aria-label="Kruimelpad"></nav>
+      <div class="cathead">
+        <div><h1 id="cat-title">Alle producten</h1><p class="mut small" id="cat-count"></p></div>
+        <label class="sortsel">Sorteren<select id="sort">
+          <option value="rec">Aanbevolen</option><option value="price-asc">Prijs laag-hoog</option>
+          <option value="price-desc">Prijs hoog-laag</option><option value="name">Naam A-Z</option></select></label>
+      </div>
+      <div class="promo" id="promo" hidden>
+        <div><span class="tag">Zelf ontworpen en geprint</span><h2>Cadeaus met een naam</h2><p class="mut">Kerstballen, sleutelhangers en plaatskaartjes, speciaal voor jou geprint en verstuurd als brievenbuspakje.</p>
+        <a class="btn" href="/shop?c=prints">Bekijk de 3D-prints</a></div>
+        <img src="/img/shop/kerstbal-sfeer-boom.jpg" alt="" width="900" height="900">
+      </div>
+      <h2 class="rowtitle" id="feat-title" hidden>Uitgelicht</h2>
+      <div class="pgrid" id="featured" hidden></div>
+      <h2 class="rowtitle" id="all-title" hidden>Alle producten</h2>
+      <div class="pgrid" id="grid"><p class="mut">Producten laden…</p></div>
+      <div class="empty" id="empty" hidden><p><b>Niets gevonden.</b></p><p class="mut">Probeer een ander woord of <a href="/shop">bekijk alle producten</a>.</p></div>
     </div>
-    <label class="check card"><input type="checkbox" id="install"><span><b>Installatie door RP AudioSystems</b> <span id="install-price" class="mut"></span><br><span class="mut small">Wij sluiten de schakelaar aan en stellen hem met je in. Alleen in Nederland.</span></span></label>
-    <button type="button" class="btn big" id="add" disabled>In winkelwagen</button>
-    <p class="mut small" id="shop-msg"></p>
-    <ul class="check usp"><li>Verzending in de Benelux</li><li>14 dagen bedenktijd</li><li>1 jaar extra garantie</li><li>Gratis software-updates</li></ul>
   </div>
+  <ul class="uspbar"><li><b>Zelf ontworpen</b> en gemaakt in Groningen</li><li><b>Brievenbuspakje</b> voor 3D-prints</li><li><b>Betalen</b> met iDEAL, Bancontact of creditcard</li><li><b>14 dagen</b> bedenktijd (niet bij producten met naam)</li></ul>
 </div></section>
-<section class="band soft" id="prints"><div class="wrap">
-  <span class="tag">Zelf ontworpen en geprint</span>
-  <h2>Persoonlijke 3D-prints met naam</h2>
-  <p class="lead mut">Elk exemplaar printen we speciaal voor jou, met de naam die jij kiest. Klaar in <span id="print-time">1 tot 2 werkdagen</span> en verstuurd als brievenbuspakje.</p>
-  <div class="pgrid"><article class="pcard" data-group="kerstbal">
-  <div class="pmedia"><img class="pmain" src="/img/shop/kerstbal-hoofdfoto.jpg" alt="Kerstbal met naam" width="900" height="900" loading="lazy"><div class="thumbs"><button type="button" class="thumb on" data-src="/img/shop/kerstbal-hoofdfoto.jpg" aria-label="Foto 1"><img src="/img/shop/kerstbal-hoofdfoto.jpg" alt="" loading="lazy" width="56" height="56"></button><button type="button" class="thumb" data-src="/img/shop/kerstbal-sfeer-boom.jpg" aria-label="Foto 2"><img src="/img/shop/kerstbal-sfeer-boom.jpg" alt="" loading="lazy" width="56" height="56"></button><button type="button" class="thumb" data-src="/img/shop/kerstbal-kleuren.jpg" aria-label="Foto 3"><img src="/img/shop/kerstbal-kleuren.jpg" alt="" loading="lazy" width="56" height="56"></button></div></div>
-  <h3>Kerstbal met naam</h3>
-  <p class="mut small">Platte kerstbal met een naam in sierletters en een gouden of zilveren rand. Ongeveer 7 cm.</p>
-  <p class="price"><span class="pprice">…</span> <span class="mut small">incl. btw</span></p>
-  <fieldset class="opts"><legend>Uitvoering</legend><label class="swatch"><input type="radio" name="size-kerstbal" value="kerstbal_1" checked><span>1 stuk</span> <span class="mut small" data-price="kerstbal_1"></span></label><label class="swatch"><input type="radio" name="size-kerstbal" value="kerstbal_3"><span>Set van 3</span> <span class="mut small" data-price="kerstbal_3"></span></label></fieldset>
-  <label class="field">Kleur<select class="pcolor"><option value="groen-goud">Groen &amp; goud</option><option value="groen-zilver">Groen &amp; zilver</option><option value="rood-goud">Rood &amp; goud</option></select></label>
-  <label class="field"><span class="pnames-label">Naam</span><textarea class="pnames" rows="2" maxlength="300" autocomplete="off" placeholder="Bijvoorbeeld: Emma"></textarea><span class="small mut pnames-hint"></span></label>
-  <button type="button" class="btn big padd" disabled>In winkelwagen</button>
-  <p class="small mut pmsg"></p>
-</article><article class="pcard" data-group="sleutelhanger">
-  <div class="pmedia"><img class="pmain" src="/img/shop/sleutelhanger-hoofdfoto.jpg" alt="Sleutelhanger met naam" width="900" height="900" loading="lazy"><div class="thumbs"><button type="button" class="thumb on" data-src="/img/shop/sleutelhanger-hoofdfoto.jpg" aria-label="Foto 1"><img src="/img/shop/sleutelhanger-hoofdfoto.jpg" alt="" loading="lazy" width="56" height="56"></button><button type="button" class="thumb" data-src="/img/shop/sleutelhanger-sfeer-hout.jpg" aria-label="Foto 2"><img src="/img/shop/sleutelhanger-sfeer-hout.jpg" alt="" loading="lazy" width="56" height="56"></button><button type="button" class="thumb" data-src="/img/shop/sleutelhanger-kleuren.jpg" aria-label="Foto 3"><img src="/img/shop/sleutelhanger-kleuren.jpg" alt="" loading="lazy" width="56" height="56"></button></div></div>
-  <h3>Sleutelhanger met naam</h3>
-  <p class="mut small">Stevige sleutelhanger met naam, ook leuk aan een tas of als schoencadeautje. 6 × 2 cm.</p>
-  <p class="price"><span class="pprice">…</span> <span class="mut small">incl. btw</span></p>
-  <fieldset class="opts"><legend>Uitvoering</legend><label class="swatch"><input type="radio" name="size-sleutelhanger" value="sleutelhanger_1" checked><span>1 stuk</span> <span class="mut small" data-price="sleutelhanger_1"></span></label><label class="swatch"><input type="radio" name="size-sleutelhanger" value="sleutelhanger_3"><span>Set van 3</span> <span class="mut small" data-price="sleutelhanger_3"></span></label></fieldset>
-  <label class="field">Kleur<select class="pcolor"><option value="zwart-chameleon">Zwart &amp; chameleon</option><option value="wit-goud">Wit &amp; goud</option><option value="wit-lichtblauw">Wit &amp; lichtblauw</option><option value="zwart-zilver">Zwart &amp; zilver</option></select></label>
-  <label class="field"><span class="pnames-label">Naam</span><textarea class="pnames" rows="2" maxlength="300" autocomplete="off" placeholder="Bijvoorbeeld: Emma"></textarea><span class="small mut pnames-hint"></span></label>
-  <button type="button" class="btn big padd" disabled>In winkelwagen</button>
-  <p class="small mut pmsg"></p>
-</article><article class="pcard" data-group="plaatskaartjes">
-  <div class="pmedia"><img class="pmain" src="/img/shop/plaatskaartje-hoofdfoto.jpg" alt="Plaatskaartjes met naam" width="900" height="900" loading="lazy"><div class="thumbs"><button type="button" class="thumb on" data-src="/img/shop/plaatskaartje-hoofdfoto.jpg" aria-label="Foto 1"><img src="/img/shop/plaatskaartje-hoofdfoto.jpg" alt="" loading="lazy" width="56" height="56"></button><button type="button" class="thumb" data-src="/img/shop/plaatskaartje-sfeer-tafel.jpg" aria-label="Foto 2"><img src="/img/shop/plaatskaartje-sfeer-tafel.jpg" alt="" loading="lazy" width="56" height="56"></button></div></div>
-  <h3>Plaatskaartjes met naam</h3>
-  <p class="mut small">Naamkaartjes met voetje voor een feestelijk gedekte tafel. 7 × 4,5 cm per kaartje.</p>
-  <p class="price"><span class="pprice">…</span> <span class="mut small">incl. btw</span></p>
-  <fieldset class="opts"><legend>Uitvoering</legend><label class="swatch"><input type="radio" name="size-plaatskaartjes" value="plaatskaartjes_6" checked><span>Set van 6</span> <span class="mut small" data-price="plaatskaartjes_6"></span></label><label class="swatch"><input type="radio" name="size-plaatskaartjes" value="plaatskaartjes_12"><span>Set van 12</span> <span class="mut small" data-price="plaatskaartjes_12"></span></label></fieldset>
-  <label class="field">Kleur<select class="pcolor"><option value="wit-groen">Wit &amp; groen</option><option value="wit-goud">Wit &amp; goud</option><option value="groen-zilver">Groen &amp; zilver</option></select></label>
-  <label class="field"><span class="pnames-label">Naam</span><textarea class="pnames" rows="2" maxlength="300" autocomplete="off" placeholder="Bijvoorbeeld: Emma"></textarea><span class="small mut pnames-hint"></span></label>
-  <button type="button" class="btn big padd" disabled>In winkelwagen</button>
-  <p class="small mut pmsg"></p>
-</article></div>
-  <p class="small mut">Producten met naam worden speciaal voor je gemaakt. Daarom geldt voor deze producten geen bedenktijd; controleer de namen goed voordat je bestelt.</p>
-</div></section>
-<a href="/afrekenen" class="cartbar" id="cartbar" hidden>Winkelwagen (<span id="cart-count">0</span>) · Afrekenen →</a>
-<script src="/js/shop.js" defer></script>
 
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="dhead"><h2 id="drawer-title">Winkelwagen</h2><button type="button" class="xbtn" id="drawer-close" aria-label="Sluiten">×</button></div>
+  <p class="dmsg" id="drawer-msg" hidden></p>
+  <div class="dlines" id="drawer-lines"></div>
+  <div class="dfoot">
+    <div class="freebar" id="freebar" hidden><span id="free-txt"></span><span class="bar"><span id="free-fill"></span></span></div>
+    <p class="line total"><span>Subtotaal</span><span id="drawer-sub">€ 0,00</span></p>
+    <p class="small mut">Verzending en eventuele korting zie je bij het afrekenen.</p>
+    <a class="btn big" href="/afrekenen" id="drawer-pay">Afrekenen</a>
+    <a class="btn alt" href="/winkelwagen">Winkelwagen bekijken</a>
+  </div>
+</aside>
+</div>
+<script src="/js/shop.js" defer></script>
 </main>
 <footer><div class="wrap">
   <div><h3>RP Products</h3><p class="small">Slimme producten voor je smart home, ontworpen en gebouwd in Nederland. RP Products is een merk van RP AudioSystems: car audio, multimedia, navigatie en bluetooth.</p></div>

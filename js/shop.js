@@ -1,210 +1,511 @@
-// Webshop RP Products: winkelwagen in de browser, prijzen en betalen via de webshop-server.
-// De server rekent het bedrag zelf uit; wat hier staat is alleen voor de weergave.
+// Webshop RP Products. Alles (producten, categorieën, prijzen, instellingen) komt van de webshop-server,
+// zodat wat in beheer wordt aangepast meteen in de winkel staat. De server rekent het bedrag zelf uit;
+// wat hier staat is alleen voor de weergave.
 (() => {
   const root = document.getElementById('shop');
   if (!root) return;
-  const API = root.dataset.api;
+  const D = root.dataset;
+  const API = D.api;
+  const ROOT = D.root || '/';
   const $ = (id) => document.getElementById(id);
-  const euro = (n) => '€ ' + n.toFixed(2).replace('.', ',');
+  const euro = (n) => '€ ' + (Number(n) || 0).toFixed(2).replace('.', ',');
   const KEY = 'rp-cart';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
   const save = (c) => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* privémodus */ } };
-  const COLORS = { wit: 'Wit', zwart: 'Zwart' };
-  const emptyCart = () => ({ items: [], install: false });
-  const cartOf = () => { const c = load(); return c && Array.isArray(c.items) ? c : emptyCart(); };
-  const colorName = (data, it) => (data && data.products[it.product] && data.products[it.product].colors[it.color]) || COLORS[it.color] || it.color;
-  const label = (p) => p.name + (p.unit && p.unit !== '1 stuk' ? ', ' + p.unit : '');
+  const cartOf = () => { const c = load(); return c && Array.isArray(c.items) ? c : { items: [], install: false, code: '' }; };
   const splitNames = (t) => String(t || '').split(/[\n,;]+/).map((n) => n.trim()).filter(Boolean);
-  const checkoutUrl = () => './afrekenen' + (location.pathname.endsWith('.html') ? '.html' : '');
+  const unitLabel = (p) => (p.unit && p.unit !== '1 stuk' ? p.unit : '');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const img = (path) => ROOT + String(path || '').replace(/^\//, '');
+  const productUrl = (id) => D.product + '?p=' + encodeURIComponent(id);
+  const shopUrl = (q) => D.shop + (q ? '?' + q : '');
 
-  async function prices() {
-    const r = await fetch(API + '/api/products');
-    if (!r.ok) throw new Error('prijzen');
-    return r.json();
+  let data = null;
+  const api = async (path, body) => {
+    const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'De shop is nu niet bereikbaar');
+    return d;
+  };
+
+  // ---------- hulpjes voor producten ----------
+  const skusOf = (gid) => Object.entries(data.products).filter(([, p]) => p.group === gid).map(([k, p]) => ({ id: k, ...p }));
+  const minPrice = (gid) => { const ps = skusOf(gid).map((p) => p.price).filter((n) => n > 0); return ps.length ? Math.min(...ps) : 0; };
+  const onSale = (gid) => skusOf(gid).some((p) => p.compare > p.price && p.price > 0);
+  const isPrint = (gid) => skusOf(gid).some((p) => p.kind === 'print');
+  const inStock = (gid) => skusOf(gid).some((p) => p.kind === 'switch' && p.stock > 0);
+  const catById = (id) => data.categories.find((c) => c.id === id);
+  const inCat = (g, cid) => { if (!cid) return true; const c = catById(g.category); return Boolean(c) && (c.id === cid || c.parent === cid); };
+  const groups = () => Object.values(data.groups).filter((g) => catById(g.category) || !g.category);
+  const ordered = (list) => list.slice().sort((a, b) => (b.featured - a.featured) || (a.sort - b.sort));
+
+  function card(g) {
+    const a = el('a', 'pcard');
+    a.href = productUrl(g.id);
+    const media = el('div', 'pmedia');
+    const im = el('img'); im.src = img(g.images[0]); im.alt = g.title; im.loading = 'lazy'; im.width = 600; im.height = 600;
+    media.append(im);
+    if (g.badge) media.append(el('span', 'pbadge', g.badge));
+    else if (onSale(g.id)) media.append(el('span', 'pbadge', 'Sale'));
+    a.append(media, el('h3', '', g.title), el('p', 'mut small', g.short));
+    const pr = el('p', 'cprice');
+    const min = minPrice(g.id);
+    const many = skusOf(g.id).filter((p) => p.price > 0).length > 1;
+    pr.textContent = min > 0 ? (many ? 'vanaf ' : '') + euro(min) : 'Prijs volgt';
+    const sale = skusOf(g.id).find((p) => p.compare > p.price && p.price === min);
+    if (sale) { const s = el('s', 'was', euro(sale.compare)); pr.append(' ', s); }
+    a.append(pr);
+    const st = el('p', 'stock small');
+    if (isPrint(g.id)) { st.classList.add('mto'); st.textContent = `● Speciaal voor je geprint, klaar in ${data.shop.printTime}`; }
+    else if (inStock(g.id)) { st.classList.add('in'); st.textContent = '● Op voorraad'; }
+    else { st.classList.add('mto'); st.textContent = `● Gemaakt op bestelling, ${data.shop.leadTime}`; }
+    a.append(st, el('span', 'btn alt cbtn', 'Bekijken'));
+    return a;
+  }
+
+  // ---------- winkelwagen-lade (op alle winkelpagina's) ----------
+  const lineTitle = (p) => p.name + (unitLabel(p) ? ', ' + unitLabel(p) : '');
+  function subtotal(cart) {
+    return cart.items.reduce((n, it) => { const p = data && data.products[it.product]; return n + (p ? p.price * it.qty : 0); }, 0);
+  }
+  function freeBar(sub, box, txt, fill) {
+    const f = data && data.shop.freeFrom;
+    if (!box) return;
+    box.hidden = !(f > 0) || !sub;
+    if (!(f > 0)) return;
+    const left = f - sub;
+    $(txt).textContent = left > 0 ? `Nog ${euro(left)} tot gratis verzending` : 'Je bestelling wordt gratis verzonden';
+    $(fill).style.width = Math.min(100, (sub / f) * 100) + '%';
+  }
+  function countBadge() {
+    const n = cartOf().items.reduce((a, it) => a + it.qty, 0);
+    $('cart-count').hidden = n === 0;
+    $('cart-count').textContent = String(n);
+  }
+  function cartLines(box, cart, onChange, big) {
+    box.replaceChildren();
+    if (!cart.items.length) { box.append(el('p', 'mut', 'Je winkelwagen is leeg.')); return; }
+    cart.items.forEach((it, idx) => {
+      const p = data && data.products[it.product];
+      const row = el('div', 'cline' + (big ? ' big' : ''));
+      if (!p) {
+        row.append(el('span', 'mut', 'Dit product is niet meer te koop.'));
+        const del = el('button', 'linkbtn del', 'Verwijderen'); del.type = 'button';
+        del.addEventListener('click', () => { cart.items.splice(idx, 1); save(cart); onChange(); });
+        row.append(del); box.append(row); return;
+      }
+      const g = data.groups[p.group];
+      const th = el('img', 'cthumb'); th.src = img(g ? g.images[0] : ''); th.alt = ''; th.width = 64; th.height = 64;
+      const info = el('div', 'cinfo');
+      const t = el('a', 'ctitle', lineTitle(p)); t.href = productUrl(p.group);
+      info.append(t, el('span', 'small mut', p.colors[it.color] || it.color));
+      if (!p.colors[it.color]) info.append(el('span', 'small warn', 'Deze kleur is niet meer te koop'));
+      if (it.text) info.append(el('span', 'small mut', 'Namen: ' + splitNames(it.text).join(', ')));
+      const right = el('div', 'cright');
+      if (p.kind === 'print') right.append(el('span', 'small mut', `${it.qty}×`));
+      else {
+        const q = el('div', 'qty sm');
+        const minus = el('button', 'qbtn', '−'); minus.type = 'button'; minus.setAttribute('aria-label', 'Eén minder');
+        const plus = el('button', 'qbtn', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'Eén meer');
+        const out = el('output', '', String(it.qty));
+        minus.addEventListener('click', () => { if (it.qty > 1) { it.qty--; save(cart); onChange(); } });
+        plus.addEventListener('click', () => { if (it.qty < data.shop.maxQty) { it.qty++; save(cart); onChange(); } });
+        q.append(minus, out, plus); right.append(q);
+      }
+      right.append(el('b', '', euro(p.price * it.qty)));
+      const del = el('button', 'linkbtn del', 'Verwijderen'); del.type = 'button';
+      del.addEventListener('click', () => { cart.items.splice(idx, 1); if (!cart.items.some((x) => data.products[x.product] && data.products[x.product].kind === 'switch')) cart.install = false; save(cart); onChange(); });
+      right.append(del);
+      row.append(th, info, right);
+      box.append(row);
+    });
+  }
+  function renderDrawer() {
+    if (!data) return;
+    const cart = cartOf();
+    cartLines($('drawer-lines'), cart, () => { renderDrawer(); countBadge(); if (page.refresh) page.refresh(); });
+    const sub = subtotal(cart);
+    $('drawer-sub').textContent = euro(sub);
+    freeBar(sub, $('freebar'), 'free-txt', 'free-fill');
+    $('drawer-pay').hidden = !cart.items.length;
+  }
+  let lastFocus = null;
+  function openDrawer(msg) {
+    lastFocus = document.activeElement;
+    renderDrawer();
+    $('drawer-msg').hidden = !msg;
+    $('drawer-msg').textContent = msg || '';
+    $('scrim').hidden = false; $('drawer').hidden = false;
+    requestAnimationFrame(() => { $('drawer').classList.add('open'); $('scrim').classList.add('open'); });
+    $('drawer-close').focus();
+    document.body.classList.add('noscroll');
+  }
+  function closeDrawer() {
+    $('drawer').classList.remove('open'); $('scrim').classList.remove('open');
+    setTimeout(() => { $('drawer').hidden = true; $('scrim').hidden = true; }, 220);
+    document.body.classList.remove('noscroll');
+    if (lastFocus) lastFocus.focus();
+  }
+  $('cartbtn').addEventListener('click', () => openDrawer());
+  $('drawer-close').addEventListener('click', closeDrawer);
+  $('scrim').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer(); });
+  // Focus binnen de lade houden
+  $('drawer').addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = [...$('drawer').querySelectorAll('a[href],button:not([disabled]),input,select,textarea')].filter((x) => !x.hidden && x.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+  countBadge();
+  const qs = new URLSearchParams(location.search);
+  if ($('q')) $('q').value = qs.get('q') || '';
+
+  // Mededeling en gesloten-melding uit beheer
+  function banners() {
+    const a = $('announce');
+    if (a) { a.textContent = data.shop.announce || ''; a.hidden = !data.shop.announce; }
+    const c = $('closed');
+    if (c) { c.textContent = data.shop.open ? '' : (data.shop.closedMsg || 'De winkel is even gesloten.') + ' Rondkijken kan wel.'; c.hidden = data.shop.open; }
+  }
+
+  // Kruimelpad
+  function crumbs(parts) {
+    const n = $('crumbs');
+    if (!n) return;
+    n.replaceChildren();
+    parts.forEach(([t, href], i) => {
+      if (href && i < parts.length - 1) { const a = el('a', '', t); a.href = href; n.append(a); }
+      else n.append(el('span', '', t));
+    });
+  }
+  const catTrail = (cid) => {
+    const out = [['Winkel', shopUrl()]];
+    const c = catById(cid);
+    if (!c) return out;
+    const p = c.parent ? catById(c.parent) : null;
+    if (p) out.push([p.name, shopUrl('c=' + p.id)]);
+    out.push([c.name, shopUrl('c=' + c.id)]);
+    return out;
+  };
+
+  const page = {};
+
+  // ---------- overzicht: categorieën links, filters, sorteren, zoeken ----------
+  if (D.page === 'catalog') {
+    const state = { c: qs.get('c') || '', q: qs.get('q') || '', sort: qs.get('sort') || 'rec' };
+    $('sort').value = state.sort;
+    $('catbtn').addEventListener('click', () => {
+      const open = $('sidenav').classList.toggle('open');
+      $('catbtn').setAttribute('aria-expanded', String(open));
+    });
+    const setUrl = () => {
+      const p = new URLSearchParams();
+      if (state.c) p.set('c', state.c);
+      if (state.q) p.set('q', state.q);
+      if (state.sort !== 'rec') p.set('sort', state.sort);
+      history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+    };
+    const navCats = () => {
+      const box = $('cats');
+      box.replaceChildren();
+      const all = groups();
+      const count = (cid) => all.filter((g) => inCat(g, cid)).length;
+      const link = (c, cls) => {
+        const a = el('a', cls);
+        a.href = shopUrl(c ? 'c=' + c.id : '');
+        a.append(el('span', '', c ? c.name : 'Alle producten'), el('span', 'n', String(count(c ? c.id : ''))));
+        if ((c ? c.id : '') === state.c) a.setAttribute('aria-current', 'page');
+        a.addEventListener('click', (e) => { e.preventDefault(); state.c = c ? c.id : ''; state.q = ''; $('q').value = ''; $('sidenav').classList.remove('open'); render(); window.scrollTo({ top: 0 }); });
+        return a;
+      };
+      box.append(link(null, 'top'));
+      const tops = data.categories.filter((c) => !c.parent).sort((a, b) => a.sort - b.sort);
+      for (const t of tops) {
+        if (!count(t.id)) continue;
+        box.append(link(t, 'top'));
+        const subs = data.categories.filter((c) => c.parent === t.id).sort((a, b) => a.sort - b.sort);
+        const open = state.c === t.id || subs.some((s) => s.id === state.c);
+        for (const s of subs) if (count(s.id)) { const a = link(s, 'sub'); a.hidden = !open; box.append(a); }
+      }
+    };
+    const render = () => {
+      setUrl();
+      navCats();
+      const q = state.q.toLowerCase();
+      const maxP = Number((document.querySelector('input[name=f-price]:checked') || {}).value || 0);
+      let list = groups().filter((g) => inCat(g, state.c));
+      if (q) list = list.filter((g) => [g.title, g.short, g.long, (catById(g.category) || {}).name].join(' ').toLowerCase().includes(q));
+      if ($('f-name').checked) list = list.filter((g) => isPrint(g.id));
+      if ($('f-sale').checked) list = list.filter((g) => onSale(g.id));
+      if ($('f-stock').checked) list = list.filter((g) => inStock(g.id));
+      if (maxP) list = list.filter((g) => minPrice(g.id) > 0 && minPrice(g.id) <= maxP);
+      const s = state.sort;
+      list = s === 'price-asc' ? list.sort((a, b) => (minPrice(a.id) || 1e9) - (minPrice(b.id) || 1e9))
+        : s === 'price-desc' ? list.sort((a, b) => minPrice(b.id) - minPrice(a.id))
+        : s === 'name' ? list.sort((a, b) => a.title.localeCompare(b.title, 'nl')) : ordered(list);
+      const c = catById(state.c);
+      $('cat-title').textContent = q ? `Zoekresultaten voor "${state.q}"` : c ? c.name : 'Alle producten';
+      document.title = (c ? c.name + ' · ' : '') + 'Winkel · RP Products';
+      $('cat-count').textContent = list.length === 1 ? '1 product' : `${list.length} producten`;
+      crumbs(q ? [['Winkel', shopUrl()], ['Zoeken', '']] : catTrail(state.c));
+      // Startpagina van de winkel: banner en uitgelichte producten
+      const home = !state.c && !q && !$('f-name').checked && !$('f-sale').checked && !$('f-stock').checked && !maxP;
+      const feat = home ? ordered(groups().filter((g) => g.featured)) : [];
+      $('promo').hidden = !home || !data.categories.some((x) => x.id === 'prints');
+      $('feat-title').hidden = $('featured').hidden = !feat.length;
+      $('all-title').hidden = !feat.length;
+      $('featured').replaceChildren(...feat.map(card));
+      $('grid').replaceChildren(...list.map(card));
+      $('empty').hidden = list.length > 0;
+    };
+    $('search').addEventListener('submit', (e) => { e.preventDefault(); state.q = $('q').value.trim(); state.c = ''; render(); });
+    $('q').addEventListener('input', () => { state.q = $('q').value.trim(); render(); });
+    $('sort').addEventListener('change', () => { state.sort = $('sort').value; render(); });
+    document.querySelectorAll('.filters input').forEach((i) => i.addEventListener('change', render));
+    page.refresh = () => {};
+    page.start = render;
   }
 
   // ---------- productpagina ----------
-  if (root.dataset.page === 'product') {
-    const svg = root.querySelector('.scene svg');
-    let qty = 1, color = 'wit', data = null;
-    const show = () => {
-      $('qty').textContent = qty;
-      $('color-name').textContent = COLORS[color];
-      if (svg) svg.classList.toggle('zwart', color === 'zwart');
-    };
-    root.querySelectorAll('input[name=color]').forEach((el) =>
-      el.addEventListener('change', () => { color = el.value; show(); }));
-    root.querySelectorAll('.qbtn').forEach((b) =>
-      b.addEventListener('click', () => { qty = Math.min(9, Math.max(1, qty + Number(b.dataset.step))); show(); }));
-    // Op voorraad, of op bestelling gemaakt als je er meer wilt dan er liggen.
-    const stockLine = () => {
-      if (!data || !(data.products.schermschakelaar.price > 0)) return;
-      const n = data.products.schermschakelaar.stock || 0;
-      const el = $('stock');
-      if (qty <= n) { el.className = 'stock in'; el.textContent = '● Op voorraad, binnen 1 tot 3 werkdagen verzonden'; }
-      else { el.className = 'stock mto'; el.textContent = `● Wordt gemaakt op bestelling, levertijd ongeveer ${data.leadTime}`; }
-    };
-    root.querySelectorAll('.qbtn').forEach((b) => b.addEventListener('click', () => stockLine()));
-    $('add').addEventListener('click', () => {
-      const c = cartOf();
-      const same = c.items.find((it) => it.product === 'schermschakelaar' && it.color === color);
-      if (same) same.qty = Math.min(9, same.qty + qty); else c.items.push({ product: 'schermschakelaar', color, qty });
-      c.install = c.install || $('install').checked;
-      save(c);
-      location.href = checkoutUrl();
-    });
-
-    // Winkelwagenbalk onderaan
-    const bar = () => {
-      const n = cartOf().items.reduce((a, it) => a + it.qty, 0);
-      $('cartbar').hidden = n === 0;
-      $('cart-count').textContent = String(n);
-    };
-    bar();
-
-    // 3D-prints met naam
-    const euroNl = (n) => euro(Number(n) || 0);
-    root.ownerDocument.querySelectorAll('.pcard').forEach((card) => {
-      const size = () => card.querySelector('input[type=radio]:checked').value;
-      const names = card.querySelector('.pnames');
-      const msg = card.querySelector('.pmsg');
-      const btn = card.querySelector('.padd');
-      card.querySelectorAll('.thumb').forEach((t) => t.addEventListener('click', () => {
-        card.querySelector('.pmain').src = t.dataset.src;
-        card.querySelectorAll('.thumb').forEach((x) => x.classList.toggle('on', x === t));
-      }));
-      const refresh = () => {
-        if (!data) return;
-        const p = data.products[size()];
-        card.querySelector('.pprice').textContent = p.price > 0 ? euroNl(p.price) : 'Prijs volgt';
-        card.querySelectorAll('[data-price]').forEach((el) => {
-          const q = data.products[el.dataset.price];
-          el.textContent = q && q.price > 0 ? euroNl(q.price) : '';
-        });
-        card.querySelector('.pnames-label').textContent = p.names === 1 ? 'Naam' : `${p.names} namen`;
-        names.rows = Math.min(6, Math.max(2, p.names / 2));
-        names.placeholder = p.names === 1 ? 'Bijvoorbeeld: Emma' : 'Eén naam per regel, bijvoorbeeld:\nEmma\nSanne';
-        const got = splitNames(names.value);
-        const long = got.filter((n) => n.length > data.nameMax);
-        card.querySelector('.pnames-hint').textContent = long.length
-          ? `Te lang (max. ${data.nameMax} tekens): ${long.join(', ')}`
-          : `${got.length} van ${p.names} ingevuld · maximaal ${data.nameMax} tekens per naam`;
-        btn.disabled = !(p.price > 0) || got.length !== p.names || long.length > 0;
-      };
-      card.querySelectorAll('input[type=radio]').forEach((r) => r.addEventListener('change', refresh));
-      names.addEventListener('input', refresh);
-      btn.addEventListener('click', () => {
-        const c = cartOf();
-        c.items.push({ product: size(), color: card.querySelector('.pcolor').value, qty: 1, text: splitNames(names.value).join('\n') });
-        save(c);
-        names.value = '';
-        refresh();
-        msg.textContent = 'Toegevoegd aan je winkelwagen.';
-        setTimeout(() => { msg.textContent = ''; }, 3000);
-        bar();
-      });
-      card._refresh = refresh;
-    });
-    prices().then((d) => {
-      data = d;
-      const p = d.products.schermschakelaar.price;
-      if (p > 0) {
-        $('price').textContent = euro(p);
-        $('add').disabled = false;
-      } else {
-        $('price').textContent = 'Prijs volgt binnenkort';
-        $('shop-msg').textContent = 'Bestellen kan zodra de schakelaar verkrijgbaar is.';
+  if (D.page === 'product') {
+    const gid = qs.get('p') || '';
+    let sku = '', color = '', qty = 1;
+    page.start = () => {
+      const g = data.groups[gid];
+      if (!g) {
+        $('p-title').textContent = 'Dit product bestaat niet (meer)';
+        $('p-short').textContent = '';
+        $('p-add').hidden = true; $('p-qty-box').hidden = true;
+        crumbs([['Winkel', shopUrl()], ['Niet gevonden', '']]);
+        return;
       }
-      $('install-price').textContent = d.install.price > 0 ? '+ ' + euro(d.install.price) : '';
-      stockLine();
-      if ($('print-time')) $('print-time').textContent = d.printTime;
-      document.querySelectorAll('.pcard').forEach((c) => c._refresh && c._refresh());
-    }).catch(() => { $('price').textContent = 'Prijs nu niet beschikbaar'; });
-    show();
+      document.title = g.title + ' · Winkel · RP Products';
+      crumbs([...catTrail(g.category), [g.title, '']]);
+      const skus = skusOf(gid).sort((a, b) => a.price - b.price);
+      sku = skus[0].id;
+      $('p-title').textContent = g.title;
+      $('p-short').textContent = g.short;
+      if (g.badge) { $('p-badge').hidden = false; $('p-badge').textContent = g.badge; }
+      // foto's
+      const thumbs = $('p-thumbs');
+      const setImg = (src, b) => { $('p-img').src = img(src); $('p-img').alt = g.title; thumbs.querySelectorAll('.thumb').forEach((x) => x.classList.toggle('on', x === b)); };
+      g.images.forEach((src, i) => {
+        const b = el('button', 'thumb'); b.type = 'button'; b.setAttribute('aria-label', `Foto ${i + 1}`);
+        const t = el('img'); t.src = img(src); t.alt = ''; t.width = 64; t.height = 64; b.append(t);
+        b.addEventListener('click', () => setImg(src, b));
+        thumbs.append(b);
+      });
+      thumbs.hidden = g.images.length < 2;
+      setImg(g.images[0], thumbs.firstChild);
+      // omschrijving en specificaties
+      $('p-long').replaceChildren(...String(g.long || '').split(/\n{2,}/).map((t) => el('p', '', t)));
+      const specs = String(g.specs || '').split('\n').filter(Boolean).map((l) => l.split(/:\s*/));
+      $('p-specs').replaceChildren(...specs.map(([k, ...v]) => { const tr = el('tr'); tr.append(el('th', '', k), el('td', '', v.join(': '))); return tr; }));
+      $('tb-specs').hidden = !specs.length;
+      const print = isPrint(gid);
+      $('p-ship-txt').textContent = print
+        ? `We printen je bestelling speciaal voor je; dat duurt ${data.shop.printTime}. Daarna versturen we hem als brievenbuspakje (Nederland ${euro(data.shippingSmall.NL)}, België en Luxemburg ${euro(data.shippingSmall.BE)}).`
+        : `Op voorraad: binnen ${data.shop.shipTime} verzonden. Niet op voorraad: we maken hem voor je, levertijd ongeveer ${data.shop.leadTime}. Verzending Nederland ${euro(data.shipping.NL)}.`;
+      if (data.shop.freeFrom > 0) $('p-ship-txt').textContent += ` Gratis verzending vanaf ${euro(data.shop.freeFrom)}.`;
+      // usp's
+      const usp = print ? ['Speciaal voor jou geprint', 'Past door de brievenbus', 'Zelf ontworpen in Nederland'] : ['Verzending in de Benelux', '14 dagen bedenktijd', '1 jaar extra garantie', 'Gratis software-updates'];
+      $('p-usp').replaceChildren(...usp.map((t) => el('li', '', t)));
+      // uitvoeringen
+      $('p-sizes-box').hidden = skus.length < 2;
+      $('p-sizes').replaceChildren(...skus.map((p) => {
+        const l = el('label', 'swatch');
+        const i = el('input'); i.type = 'radio'; i.name = 'size'; i.value = p.id; i.checked = p.id === sku;
+        i.addEventListener('change', () => { sku = p.id; refresh(); });
+        l.append(i, el('span', '', unitLabel(p) || '1 stuk'), el('span', 'mut small', p.price > 0 ? euro(p.price) : ''));
+        return l;
+      }));
+      $('p-qty-box').hidden = print;
+      $('p-names-box').hidden = !print;
+      $('p-install-box').hidden = !skus.some((p) => p.kind === 'switch') || !(data.install.price > 0);
+      $('p-install-price').textContent = data.install.price > 0 ? '+ ' + euro(data.install.price) : '';
+      // gerelateerd
+      const top = (c) => { const x = catById(c); return x ? (x.parent || x.id) : ''; };
+      const rel = ordered(groups().filter((x) => x.id !== gid && top(x.category) === top(g.category))).slice(0, 3);
+      const more = rel.length ? rel : ordered(groups().filter((x) => x.id !== gid)).slice(0, 3);
+      $('rel-title').hidden = !more.length;
+      $('related').replaceChildren(...more.map(card));
+      refresh();
+    };
+    const refresh = () => {
+      const p = data.products[sku];
+      if (!p) return;
+      $('p-price').textContent = p.price > 0 ? euro(p.price) : 'Prijs volgt';
+      $('p-was').hidden = !(p.compare > p.price);
+      $('p-was').textContent = p.compare > p.price ? euro(p.compare) : '';
+      // kleuren van deze uitvoering
+      const cols = Object.entries(p.colors);
+      if (!p.colors[color]) color = cols[0] ? cols[0][0] : '';
+      $('p-colors-box').hidden = cols.length < 2;
+      $('p-color-name').textContent = p.colors[color] || '';
+      $('p-colors').replaceChildren(...cols.map(([k, name]) => {
+        const l = el('label', 'swatch');
+        const i = el('input'); i.type = 'radio'; i.name = 'color'; i.value = k; i.checked = k === color;
+        i.addEventListener('change', () => { color = k; refresh(); });
+        const dot = el('span', 'cdot'); dot.dataset.c = k;
+        l.append(i, dot, el('span', '', name));
+        return l;
+      }));
+      // voorraad en levertijd
+      const st = $('p-stock');
+      if (p.kind === 'print') { st.className = 'stock mto'; st.textContent = `● Speciaal voor je geprint, klaar in ${data.shop.printTime}`; }
+      else if (qty <= p.stock) { st.className = 'stock in'; st.textContent = `● Op voorraad, binnen ${data.shop.shipTime} verzonden`; }
+      else { st.className = 'stock mto'; st.textContent = `● Wordt gemaakt op bestelling, levertijd ongeveer ${data.shop.leadTime}`; }
+      $('p-qty').textContent = String(qty);
+      let ok = p.price > 0 && data.shop.open && Boolean(p.colors[color]);
+      if (p.kind === 'print') {
+        const names = splitNames($('p-names').value);
+        const long = names.filter((n) => n.length > data.shop.nameMax);
+        $('p-names-label').textContent = p.names === 1 ? 'Naam' : `${p.names} namen`;
+        $('p-names').rows = Math.min(6, Math.max(2, Math.ceil(p.names / 2)));
+        $('p-names').placeholder = p.names === 1 ? 'Bijvoorbeeld: Emma' : 'Eén naam per regel, bijvoorbeeld:\nEmma\nSanne';
+        $('p-names-hint').textContent = long.length
+          ? `Te lang (max. ${data.shop.nameMax} tekens): ${long.join(', ')}`
+          : `${names.length} van ${p.names} ingevuld · maximaal ${data.shop.nameMax} tekens per naam`;
+        ok = ok && names.length === p.names && !long.length;
+      }
+      $('p-add').disabled = !ok;
+      $('p-msg').textContent = !data.shop.open ? data.shop.closedMsg : p.price > 0 ? '' : 'Bestellen kan zodra de prijs bekend is.';
+    };
+    document.querySelectorAll('#p-qty-box .qbtn').forEach((b) => b.addEventListener('click', () => {
+      qty = Math.min(data ? data.shop.maxQty : 9, Math.max(1, qty + Number(b.dataset.step))); refresh();
+    }));
+    $('p-names').addEventListener('input', () => refresh());
+    $('p-add').addEventListener('click', () => {
+      const p = data.products[sku];
+      const c = cartOf();
+      if (p.kind === 'print') {
+        c.items.push({ product: sku, color, qty: 1, text: splitNames($('p-names').value).join('\n') });
+        $('p-names').value = '';
+      } else {
+        const same = c.items.find((it) => it.product === sku && it.color === color);
+        if (same) same.qty = Math.min(data.shop.maxQty, same.qty + qty); else c.items.push({ product: sku, color, qty });
+        c.install = c.install || $('p-install').checked;
+      }
+      save(c);
+      countBadge();
+      refresh();
+      openDrawer(`${lineTitle(p)} is toegevoegd.`);
+    });
+    // tabbladen
+    const tabs = [...document.querySelectorAll('.tabbar [role=tab]')];
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      tabs.forEach((x) => { x.setAttribute('aria-selected', String(x === t)); $(x.getAttribute('aria-controls')).hidden = x !== t; });
+    }));
+    page.refresh = refresh;
+  }
+
+  // ---------- winkelwagen-pagina ----------
+  const code = { applied: null };
+  async function applyCode(sub, after) {
+    const c = cartOf();
+    const v = ($('code').value || '').trim().toUpperCase();
+    if (!v) { c.code = ''; save(c); code.applied = null; $('code-msg').textContent = ''; after(); return; }
+    $('code-msg').textContent = 'Controleren…';
+    try {
+      const d = await api('/api/discount', { code: v, subtotal: sub });
+      code.applied = d; c.code = d.code; save(c);
+      $('code-msg').className = 'small ok';
+      $('code-msg').textContent = d.type === 'ship' ? `Code ${d.code}: gratis verzending` : `Code ${d.code} toegepast`;
+    } catch (e) {
+      code.applied = null; c.code = ''; save(c);
+      $('code-msg').className = 'small warn';
+      $('code-msg').textContent = e.message;
+    }
+    after();
+  }
+  const discountOf = (sub) => {
+    const d = code.applied;
+    if (!d || sub < (d.min || 0)) return 0;
+    return d.type === 'pct' ? Math.round(sub * d.value) / 100 : d.type === 'eur' ? Math.min(d.value, sub) : 0;
+  };
+  function totalsInto(box, rows) {
+    box.replaceChildren(...rows.map(([k, v, cls], i) => {
+      const r = el('p', 'line' + (i === rows.length - 1 ? ' total' : '') + (cls ? ' ' + cls : ''));
+      r.append(el('span', '', k), el('span', '', typeof v === 'number' ? euro(v) : v));
+      return r;
+    }));
+  }
+  const shipFor = (cart, country, sub, off) => {
+    const hasSwitch = cart.items.some((it) => data.products[it.product] && data.products[it.product].kind === 'switch');
+    let ship = hasSwitch ? (data.shipping[country] || 0) : (data.shippingSmall[country] || 0);
+    const free = (code.applied && code.applied.type === 'ship') || (data.shop.freeFrom > 0 && sub - off >= data.shop.freeFrom);
+    if (free) ship = 0;
+    return { ship, free, hasSwitch };
+  };
+
+  if (D.page === 'cart') {
+    const render = () => {
+      const cart = cartOf();
+      cartLines($('cart-lines'), cart, () => { render(); countBadge(); }, true);
+      const sub = subtotal(cart);
+      const off = discountOf(sub);
+      const { ship, free, hasSwitch } = shipFor(cart, 'NL', sub, off);
+      const rows = [['Subtotaal', sub]];
+      if (off) rows.push([`Korting ${code.applied.code}`, -off, 'ok']);
+      rows.push([hasSwitch ? 'Verzending' : 'Verzending (brievenbuspakje)', free ? 'Gratis' : ship]);
+      rows.push(['Totaal (incl. btw)', sub - off + ship]);
+      totalsInto($('cart-totals'), cart.items.length ? rows : []);
+      freeBar(sub - off, $('cart-free'), 'cart-free-txt', 'cart-free-fill');
+      $('cart-pay').hidden = !cart.items.length;
+      $('codeform').hidden = !cart.items.length;
+    };
+    $('codeform').addEventListener('submit', (e) => { e.preventDefault(); applyCode(subtotal(cartOf()), render); });
+    page.refresh = render;
+    page.start = () => {
+      const c = cartOf();
+      if (c.code) { $('code').value = c.code; applyCode(subtotal(c), render); }
+      render();
+    };
   }
 
   // ---------- afrekenen ----------
-  if (root.dataset.page === 'checkout') {
-    const cart = load();
+  if (D.page === 'checkout') {
     const form = $('order');
-    let data = null;
-    if (!cart || !Array.isArray(cart.items) || !cart.items.length) {
-      $('lines').innerHTML = '<p class="mut">Je winkelwagen is leeg.</p>';
-      return;
-    }
-    $('install').checked = Boolean(cart.install);
-
     const render = () => {
-      if (!data) return;
+      const cart = cartOf();
+      const lines = $('lines');
+      if (!cart.items.length) {
+        lines.replaceChildren(el('p', 'mut', 'Je winkelwagen is leeg.'));
+        $('pay').disabled = true; $('totals').replaceChildren(); $('install-row').hidden = true; $('codeform').hidden = true;
+        return;
+      }
       const country = $('country').value;
-      const installAllowed = country === 'NL';
-      $('install').disabled = !installAllowed;
-      if (!installAllowed) $('install').checked = false;
+      cartLines(lines, cart, () => { render(); countBadge(); });
+      const sub = subtotal(cart);
+      const off = discountOf(sub);
+      const { ship, free, hasSwitch } = shipFor(cart, country, sub, off);
+      $('install-row').hidden = !hasSwitch || !(data.install.price > 0);
+      $('install').disabled = country !== 'NL';
+      if (country !== 'NL' || !hasSwitch) $('install').checked = false;
       cart.install = $('install').checked;
       save(cart);
-      const lines = $('lines');
-      lines.replaceChildren();
-      let total = 0;
-      if (!cart.items.length) { lines.innerHTML = '<p class="mut">Je winkelwagen is leeg.</p>'; $('pay').disabled = true; $('totals').replaceChildren(); return; }
-      const hasSwitch = cart.items.some((it) => data.products[it.product] && data.products[it.product].kind === 'switch');
-      $('install-row').hidden = !hasSwitch;
-      if (!hasSwitch) { $('install').checked = false; cart.install = false; save(cart); }
-      cart.items.forEach((it, idx) => {
-        const p = data.products[it.product];
-        if (!p) return;
-        const row = document.createElement('div');
-        row.className = 'line cline';
-        const name = document.createElement('span');
-        name.textContent = `${it.qty}× ${label(p)} (${colorName(data, it)})`;
-        if (it.text) {
-          const nm = document.createElement('small');
-          nm.className = 'mut';
-          nm.textContent = 'Namen: ' + splitNames(it.text).join(', ');
-          name.append(document.createElement('br'), nm);
-        }
-        const amt = document.createElement('span');
-        amt.textContent = euro(it.qty * p.price);
-        const del = document.createElement('button');
-        del.type = 'button'; del.className = 'linkbtn del'; del.textContent = 'Verwijderen';
-        del.addEventListener('click', () => { cart.items.splice(idx, 1); save(cart); render(); });
-        amt.append(document.createElement('br'), del);
-        row.append(name, amt);
-        lines.append(row);
-        total += it.qty * p.price;
-      });
-      const ship = hasSwitch ? (data.shipping[country] || 0) : (data.shippingSmall[country] || 0);
-      const t = [];
-      if (cart.install) { t.push(['Installatie', data.install.price]); total += data.install.price; }
-      t.push([hasSwitch ? 'Verzending' : 'Verzending (brievenbuspakje)', ship]); total += ship;
-      t.push(['Totaal (incl. btw)', total]);
-      const box = $('totals');
-      box.replaceChildren();
-      t.forEach(([k, v], i) => {
-        const r = document.createElement('p');
-        r.className = 'line' + (i === t.length - 1 ? ' total' : '');
-        const a = document.createElement('span'); a.textContent = k;
-        const b = document.createElement('span'); b.textContent = euro(v);
-        r.append(a, b); box.append(r);
-      });
+      const rows = [['Subtotaal', sub]];
+      if (off) rows.push([`Korting ${code.applied.code}`, -off, 'ok']);
+      if (cart.install) rows.push(['Installatie', data.install.price]);
+      rows.push([hasSwitch ? 'Verzending' : 'Verzending (brievenbuspakje)', free ? 'Gratis' : ship]);
+      rows.push(['Totaal (incl. btw)', sub - off + (cart.install ? data.install.price : 0) + ship]);
+      totalsInto($('totals'), rows);
       $('install-price').textContent = data.install.price > 0 ? '+ ' + euro(data.install.price) : '';
-      const ready = cart.items.every((it) => data.products[it.product] && data.products[it.product].price > 0);
+      const ready = cart.items.every((it) => data.products[it.product] && data.products[it.product].price > 0 && data.products[it.product].colors[it.color]);
       $('co-personal').hidden = !cart.items.some((it) => it.text);
-      $('pay').disabled = !ready || !$('agree').checked;
+      $('pay').disabled = !ready || !$('agree').checked || !data.shop.open;
       const m = form.querySelector('input[name=method]:checked');
       $('pay').textContent = 'Bestellen en betalen met ' + (m ? m.parentElement.textContent.trim() : 'iDEAL');
-      if (!ready) $('pay-msg').textContent = 'Bestellen kan zodra de prijzen bekend zijn.';
-      // Levertijd vóór het bestellen: op voorraad, of op bestelling gemaakt.
-      const want = cart.items.filter((it) => it.product === 'schermschakelaar').reduce((n, it) => n + it.qty, 0);
-      const have = data.products.schermschakelaar.stock || 0;
+      $('pay-msg').textContent = !data.shop.open ? data.shop.closedMsg : !ready ? 'Haal producten die niet meer te koop zijn uit je winkelwagen.' : '';
+      const want = cart.items.filter((it) => data.products[it.product] && data.products[it.product].kind === 'switch');
       const st = $('co-stock');
-      if (st && ready && !want) {
-        st.className = 'stock mto';
-        st.textContent = `● Wordt speciaal voor je geprint, klaar in ${data.printTime}`;
-      } else if (st && ready) {
-        st.className = 'stock ' + (want <= have ? 'in' : 'mto');
-        st.textContent = want <= have
-          ? '● Op voorraad, binnen 1 tot 3 werkdagen verzonden'
-          : `● Wordt gemaakt op bestelling, levertijd ongeveer ${data.leadTime}`;
+      if (!want.length) { st.className = 'stock mto'; st.textContent = `● Wordt speciaal voor je geprint, klaar in ${data.shop.printTime}`; }
+      else {
+        const short = want.some((it) => it.qty > data.products[it.product].stock);
+        st.className = 'stock ' + (short ? 'mto' : 'in');
+        st.textContent = short ? `● Wordt gemaakt op bestelling, levertijd ongeveer ${data.shop.leadTime}` : `● Op voorraad, binnen ${data.shop.shipTime} verzonden`;
       }
     };
 
@@ -236,39 +537,45 @@
     $('postcode').addEventListener('input', lookup);
     $('number').addEventListener('input', lookup);
     ['country', 'install', 'agree'].forEach((id) => $(id).addEventListener('change', render));
-    form.querySelectorAll('input[name=method]').forEach((el) => el.addEventListener('change', render));
+    form.querySelectorAll('input[name=method]').forEach((x) => x.addEventListener('change', render));
+    $('codeform').addEventListener('submit', (e) => { e.preventDefault(); applyCode(subtotal(cartOf()), render); });
 
     $('pay').addEventListener('click', async () => {
+      const cart = cartOf();
       const f = Object.fromEntries(new FormData(form).entries());
       const missing = ['firstName', 'lastName', 'email', 'postcode', 'number', 'street', 'city'].filter((k) => !String(f[k] || '').trim());
       if (missing.length) { $('pay-msg').textContent = 'Vul je gegevens volledig in.'; form.querySelector(`[name=${missing[0]}]`).focus(); return; }
       $('pay').disabled = true;
       $('pay-msg').textContent = 'Je gaat zo naar de betaalpagina van Mollie…';
       try {
-        const r = await fetch(API + '/api/checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            items: cart.items, install: cart.install, method: f.method,
-            customer: { firstName: f.firstName, lastName: f.lastName, email: f.email, phone: f.phone || '', country: f.country, postcode: f.postcode, number: f.number, street: f.street, city: f.city },
-          }),
+        const d = await api('/api/checkout', {
+          items: cart.items, install: cart.install, method: f.method, code: code.applied ? code.applied.code : '',
+          customer: { firstName: f.firstName, lastName: f.lastName, email: f.email, phone: f.phone || '', country: f.country, postcode: f.postcode, number: f.number, street: f.street, city: f.city },
         });
-        const d = await r.json();
-        if (!r.ok || !d.checkoutUrl) throw new Error(d.error || 'Er ging iets mis');
+        if (!d.checkoutUrl) throw new Error('Er ging iets mis');
         location.href = d.checkoutUrl;
       } catch (e) {
         $('pay-msg').textContent = e.message + '. Probeer het opnieuw of mail ons.';
         $('pay').disabled = false;
       }
     });
-
-    prices().then((d) => { data = d; render(); })
-      .catch(() => { $('pay-msg').textContent = 'De shop is nu niet bereikbaar. Probeer het later nog eens.'; });
+    page.refresh = render;
+    page.start = () => {
+      // Alleen landen en betaalmethoden die in beheer aan staan
+      [...$('country').options].forEach((o) => { o.hidden = o.disabled = !data.shop.countries[o.value]; });
+      if ($('country').selectedOptions[0].disabled) $('country').value = [...$('country').options].find((o) => !o.disabled).value;
+      document.querySelectorAll('#methods .method').forEach((m) => { m.hidden = !data.shop.methods[m.dataset.m]; });
+      const first = [...document.querySelectorAll('#methods .method')].find((m) => !m.hidden);
+      if (!form.querySelector('.method:not([hidden]) input:checked') && first) first.querySelector('input').checked = true;
+      const c = cartOf();
+      if (c.code) { $('code').value = c.code; applyCode(subtotal(c), render); }
+      render();
+    };
   }
 
   // ---------- bedankt: echte status opvragen ----------
-  if (root.dataset.page === 'thanks') {
-    const ref = new URLSearchParams(location.search).get('bestelling') || '';
+  if (D.page === 'thanks') {
+    const ref = qs.get('bestelling') || '';
     const ok = /^RP-\d{4,7}-[A-Z]{2}$/.test(ref);
     $('ref').textContent = ok ? ref : '';
     if (ok && $('wd-link')) $('wd-link').href += '?bestelling=' + encodeURIComponent(ref);
@@ -283,6 +590,7 @@
         if (d.status === 'paid' || d.status === 'authorized') {
           showState('paid');
           try { localStorage.removeItem(KEY); } catch { /* niets */ }
+          countBadge();
           return;
         }
         if (['canceled', 'expired', 'failed'].includes(d.status)) { showState('failed'); return; }
@@ -291,4 +599,16 @@
     };
     check();
   }
+
+  // Alles laden en de pagina tekenen
+  api('/api/products').then((d) => {
+    data = d;
+    banners();
+    countBadge();
+    if (page.start) page.start();
+  }).catch(() => {
+    const g = $('grid') || $('cart-lines') || $('lines');
+    if (g) g.replaceChildren(el('p', 'mut', 'De winkel is nu niet bereikbaar. Probeer het later nog eens.'));
+    if ($('p-title')) $('p-title').textContent = 'De winkel is nu niet bereikbaar';
+  });
 })();
