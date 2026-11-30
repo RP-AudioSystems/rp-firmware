@@ -303,6 +303,8 @@
       let first = null;
       if (g.video) {
         vid.poster = img(g.video.poster);
+        vid.style.aspectRatio = g.video.ratio || '';
+        if (g.video.ratio) { vid.muted = true; vid.loop = true; }
         if (g.video.portrait) { const sp = el('source'); sp.src = img(g.video.portrait); sp.type = 'video/mp4'; sp.media = '(max-width: 600px)'; vid.append(sp); }
         const sl = el('source'); sl.src = img(g.video.src); sl.type = 'video/mp4'; vid.append(sl);
         const b = thumb(g.video.poster, 'Video', true);
