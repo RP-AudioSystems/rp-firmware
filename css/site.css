@@ -505,3 +505,4 @@ a.pcard .pmedia img,.gmain img{height:auto}
 .pvideo{margin-top:28px}
 .pvideo video{width:100%;border-radius:22px;background:#0b0c0f;display:block;aspect-ratio:16/9}
 @media(max-width:600px){.pvideo video{aspect-ratio:9/16;max-height:85vh}}
+.band.footnote{padding-top:0;padding-bottom:24px}.band.footnote p{margin:0}
