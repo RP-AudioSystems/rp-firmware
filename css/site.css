@@ -498,3 +498,10 @@ a.pcard .pmedia img,.gmain img{height:auto}
 #beheer .ocard form.ship input{height:42px}
 .apane .btn{font:inherit;cursor:pointer}
 .apane .btn.alt{min-height:44px}
+.gmain video{width:100%;aspect-ratio:16/9;border-radius:20px;background:#0b0c0f;display:block}
+@media(max-width:600px){.gmain video{aspect-ratio:9/16;max-height:80vh}}
+.thumb.play{position:relative}
+.thumb.play::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:20px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.pvideo{margin-top:28px}
+.pvideo video{width:100%;border-radius:22px;background:#0b0c0f;display:block;aspect-ratio:16/9}
+@media(max-width:600px){.pvideo video{aspect-ratio:9/16;max-height:85vh}}

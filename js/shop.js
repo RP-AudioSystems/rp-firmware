@@ -95,7 +95,7 @@
         row.append(del); box.append(row); return;
       }
       const g = data.groups[p.group];
-      const th = el('img', 'cthumb'); th.src = img(g ? g.images[0] : ''); th.alt = ''; th.width = 64; th.height = 64;
+      const th = el('img', 'cthumb'); th.src = img(g ? ((g.colorImages || {})[it.color] || g.images[0]) : ''); th.alt = ''; th.width = 64; th.height = 64;
       const info = el('div', 'cinfo');
       const t = el('a', 'ctitle', lineTitle(p)); t.href = productUrl(p.group);
       info.append(t, el('span', 'small mut', p.colors[it.color] || it.color));
@@ -290,15 +290,34 @@
       if (g.badge) { $('p-badge').hidden = false; $('p-badge').textContent = g.badge; }
       // foto's
       const thumbs = $('p-thumbs');
-      const setImg = (src, b) => { $('p-img').src = img(src); $('p-img').alt = g.title; thumbs.querySelectorAll('.thumb').forEach((x) => x.classList.toggle('on', x === b)); };
-      g.images.forEach((src, i) => {
-        const b = el('button', 'thumb'); b.type = 'button'; b.setAttribute('aria-label', `Foto ${i + 1}`);
+      const vid = $('p-video');
+      const mark = (b) => thumbs.querySelectorAll('.thumb').forEach((x) => x.classList.toggle('on', x === b));
+      const setImg = (src, b) => { vid.pause(); vid.hidden = true; $('p-img').hidden = false; $('p-img').src = img(src); $('p-img').alt = g.title; mark(b); };
+      const thumb = (src, label, play) => {
+        const b = el('button', 'thumb' + (play ? ' play' : '')); b.type = 'button'; b.setAttribute('aria-label', label);
         const t = el('img'); t.src = img(src); t.alt = ''; t.width = 64; t.height = 64; b.append(t);
-        b.addEventListener('click', () => setImg(src, b));
         thumbs.append(b);
-      });
-      thumbs.hidden = g.images.length < 2;
-      setImg(g.images[0], thumbs.firstChild);
+        return b;
+      };
+      // video (staand op een smal scherm)
+      let first = null;
+      if (g.video) {
+        vid.poster = img(g.video.poster);
+        if (g.video.portrait) { const sp = el('source'); sp.src = img(g.video.portrait); sp.type = 'video/mp4'; sp.media = '(max-width: 600px)'; vid.append(sp); }
+        const sl = el('source'); sl.src = img(g.video.src); sl.type = 'video/mp4'; vid.append(sl);
+        const b = thumb(g.video.poster, 'Video', true);
+        b.addEventListener('click', () => { $('p-img').hidden = true; vid.hidden = false; mark(b); vid.play().catch(() => {}); });
+        first = () => { $('p-img').hidden = true; vid.hidden = false; mark(b); };
+      }
+      // foto van de gekozen kleur
+      if (g.colorImages && Object.keys(g.colorImages).length) {
+        page.colorThumb = thumb(g.images[0], 'Foto in de gekozen kleur');
+        page.colorThumb.addEventListener('click', () => { const s2 = g.colorImages[color]; if (s2) setImg(s2, page.colorThumb); });
+        page.showColor = () => { const s2 = g.colorImages[color]; if (!s2) return false; page.colorThumb.hidden = false; page.colorThumb.firstChild.src = img(s2); setImg(s2, page.colorThumb); return true; };
+      }
+      g.images.forEach((src, i) => { const b = thumb(src, `Foto ${i + 1}`); b.addEventListener('click', () => setImg(src, b)); });
+      thumbs.hidden = thumbs.children.length < 2;
+      if (first) first(); else { const b = [...thumbs.children].find((x) => !x.classList.contains('play') && x !== page.colorThumb) || thumbs.firstChild; setImg(g.images[0], b); }
       // omschrijving en specificaties
       $('p-long').replaceChildren(...String(g.long || '').split(/\n{2,}/).map((t) => el('p', '', t)));
       const specs = String(g.specs || '').split('\n').filter(Boolean).map((l) => l.split(/:\s*/));
@@ -342,12 +361,13 @@
       // kleuren van deze uitvoering
       const cols = Object.entries(p.colors);
       if (!p.colors[color]) color = cols[0] ? cols[0][0] : '';
+      if (page.colorThumb) page.colorThumb.hidden = !(data.groups[gid].colorImages || {})[color];
       $('p-colors-box').hidden = cols.length < 2;
       $('p-color-name').textContent = p.colors[color] || '';
       $('p-colors').replaceChildren(...cols.map(([k, name]) => {
         const l = el('label', 'swatch');
         const i = el('input'); i.type = 'radio'; i.name = 'color'; i.value = k; i.checked = k === color;
-        i.addEventListener('change', () => { color = k; refresh(); });
+        i.addEventListener('change', () => { color = k; refresh(); if (page.showColor) page.showColor(); });
         const dot = el('span', 'cdot'); dot.dataset.c = k;
         l.append(i, dot, el('span', '', name));
         return l;
