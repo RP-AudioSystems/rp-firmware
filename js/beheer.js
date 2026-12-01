@@ -485,36 +485,39 @@
     w.textContent = 'Let op: de winkel staat aan, maar betalen staat nog in testmodus bij Mollie. Klanten kunnen dan niet echt betalen.';
     const tb = $('page-table').querySelector('tbody');
     tb.replaceChildren();
-    for (const p of meta.pages) {
+    // pagina's in het menu eerst, in de volgorde van het menu; daarna de rest
+    const navSlugs = (meta.nav || []).map((x) => x.slug);
+    const ord = site.order || [];
+    const pos = (slug) => { const i = ord.indexOf(slug); return i < 0 ? 1000 + navSlugs.indexOf(slug) : i; };
+    const inNav = meta.pages.filter((p) => navSlugs.includes(p.slug)).sort((a, b) => pos(a.slug) - pos(b.slug));
+    const rest = meta.pages.filter((p) => !navSlugs.includes(p.slug));
+    const row = (p, i) => {
       const tr = el('tr');
-      const a = el('a', '', p.title); a.href = ROOT + (p.slug === 'index' ? '' : p.slug); a.target = '_blank'; a.rel = 'noopener';
+      const td0 = el('td', 'mv');
+      if (i >= 0) {
+        const mv = (d) => { const b = el('button', 'iconbtn', d < 0 ? '▲' : '▼'); b.type = 'button'; b.setAttribute('aria-label', (d < 0 ? 'Hoger in het menu: ' : 'Lager in het menu: ') + p.title);
+          b.disabled = d < 0 ? i === 0 : i === inNav.length - 1;
+          b.addEventListener('click', async () => { const n = inNav.map((x) => x.slug); [n[i], n[i + d]] = [n[i + d], n[i]]; site.order = n; await saveSite('Volgorde van het menu opgeslagen.'); });
+          return b; };
+        td0.append(mv(-1), mv(1));
+      }
+      const navT = ((meta.nav || []).find((x) => x.slug === p.slug) || {}).title;
+      const a = el('a', '', navT || p.title); a.href = ROOT + (p.slug === 'index' ? '' : p.slug); a.target = '_blank'; a.rel = 'noopener';
       const td1 = el('td'); td1.append(a);
       const td2 = el('td');
       if (p.slug === 'index') td2.append(el('span', 'small mut', 'altijd aan'));
       else {
-        const l = el('label', 'switch'); const i = el('input'); i.type = 'checkbox'; i.checked = isOn(p.slug);
-        i.addEventListener('change', async () => { site.pages[p.slug] = i.checked; await saveSite(`${p.title} staat nu ${i.checked ? 'aan' : 'uit'}.`); });
-        l.append(i, el('span')); td2.append(l);
+        const l = el('label', 'switch'); const inp = el('input'); inp.type = 'checkbox'; inp.checked = isOn(p.slug);
+        inp.addEventListener('change', async () => { site.pages[p.slug] = inp.checked; await saveSite(`${p.title} staat nu ${inp.checked ? 'aan' : 'uit'}.`); });
+        l.append(inp, el('span')); td2.append(l);
       }
       const td3 = el('td', 'small mut', site.layouts[p.slug] && site.layouts[p.slug].length ? 'Aangepast' : 'Standaard');
       const td4 = el('td'); const b = el('button', 'btn alt', 'Bewerken'); b.type = 'button'; b.addEventListener('click', () => openEditor(p)); td4.append(b);
-      tr.append(td1, td2, td3, td4); tb.append(tr);
-    }
-    // volgorde van het menu
-    const nav = (meta.nav || []).slice();
-    const ord = site.order || [];
-    const pos = (x) => { const i = ord.indexOf(x.slug); return i < 0 ? 1000 + nav.indexOf(x) : i; };
-    nav.sort((a, b) => pos(a) - pos(b));
-    const ol = $('nav-order'); ol.replaceChildren();
-    nav.forEach((x, i) => {
-      const li = el('li');
-      li.append(el('span', '', x.title + (x.slug !== 'index' && !isOn(x.slug) ? ' (uit)' : '')));
-      const mv = (d) => { const b = el('button', 'iconbtn', d < 0 ? '▲' : '▼'); b.type = 'button'; b.setAttribute('aria-label', (d < 0 ? 'Omhoog: ' : 'Omlaag: ') + x.title);
-        b.disabled = d < 0 ? i === 0 : i === nav.length - 1;
-        b.addEventListener('click', async () => { const n = nav.slice(); [n[i], n[i + d]] = [n[i + d], n[i]]; site.order = n.map((y) => y.slug); await saveSite('Volgorde van het menu opgeslagen.'); });
-        return b; };
-      const btns = el('span', 'btns'); btns.append(mv(-1), mv(1)); li.append(btns); ol.append(li);
-    });
+      tr.append(td0, td1, td2, td3, td4); tb.append(tr);
+    };
+    inNav.forEach((p, i) => row(p, i));
+    if (rest.length) { const tr = el('tr', 'sep'); const td = el('td', 'small mut', 'Niet in het menu (alleen via links onderaan de website)'); td.colSpan = 5; tr.append(td); tb.append(tr); }
+    rest.forEach((p) => row(p, -1));
   }
   async function saveSite(msg) {
     try { site = await call({ pages: site.pages, layouts: site.layouts, order: site.order || [] }, '/api/admin/site'); $('site-msg').textContent = msg || 'Opgeslagen.'; $('site-msg').className = 'small ok'; renderPages(); return true; }
