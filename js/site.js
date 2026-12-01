@@ -19,7 +19,7 @@
       const p = a.dataset.page;
       if (p in on) a.hidden = !on[p];
     });
-    const key = { product: 'shop', winkelwagen: 'shop', afrekenen: 'shop' }[SLUG] || SLUG;
+    const key = { product: 'shop', winkelwagen: 'shop', afrekenen: 'shop' }[SLUG] || (SLUG.startsWith('shop-') ? 'shop' : SLUG);
     let admin = false; try { admin = localStorage.getItem('rp-beheer-ingelogd') === '1'; } catch { admin = false; }
     if (!EDIT && key in on && !on[key] && main && admin) {
       // ingelogd in beheer (in dit tabblad): je ziet de pagina wel, met een melding

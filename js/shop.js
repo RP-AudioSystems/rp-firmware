@@ -17,7 +17,9 @@
   const unitLabel = (p) => (p.unit && p.unit !== '1 stuk' ? p.unit : '');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const img = (path) => ROOT + String(path || '').replace(/^\//, '');
-  const productUrl = (id) => D.product + '?p=' + encodeURIComponent(id);
+  // producten met een vaste pagina (rpproducts.nl/shop-kerstbal); nieuwe producten via product?p=
+  const STATIC = (D.static || '').split(',').filter(Boolean);
+  const productUrl = (id) => (STATIC.includes(id) ? ROOT.replace(/\/?$/, '/') + 'shop-' + id + (/\.html$/.test(D.product) ? '.html' : '') : D.product + '?p=' + encodeURIComponent(id));
   const shopUrl = (q) => D.shop + (q ? '?' + q : '');
 
   let data = null;
@@ -334,7 +336,7 @@
 
   // ---------- productpagina ----------
   if (D.page === 'product') {
-    const gid = qs.get('p') || '';
+    const gid = qs.get('p') || document.body.dataset.pid || '';
     let sku = '', color = '', qty = 1;
     page.start = () => {
       const g = data.groups[gid];
