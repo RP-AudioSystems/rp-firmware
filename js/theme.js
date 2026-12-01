@@ -17,6 +17,17 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
       document.addEventListener('click', (e) => { if (!top.contains(e.target)) set(false); });
     }
+    // aantal in het winkelwagentje bij de Shop-knop
+    const cnt = document.querySelector('.shopbtn .cnt');
+    if (cnt) {
+      const upd = () => {
+        let n = 0;
+        try { const c = JSON.parse(localStorage.getItem('rp-cart') || 'null'); (c && Array.isArray(c.items) ? c.items : []).forEach((it) => { n += Math.max(1, Number(it.qty) || 1); }); } catch { n = 0; }
+        cnt.textContent = n > 99 ? '99+' : String(n); cnt.hidden = n === 0;
+        cnt.parentElement.setAttribute('aria-label', n ? `Shop, ${n} in je winkelwagen` : 'Shop');
+      };
+      upd(); document.addEventListener('rp-cart', upd); addEventListener('storage', upd);
+    }
     const b = document.getElementById('theme');
     if (!b) return;
     b.hidden = false;

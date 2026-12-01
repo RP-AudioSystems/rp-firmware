@@ -11,7 +11,7 @@
   const euro = (n) => '€ ' + (Number(n) || 0).toFixed(2).replace('.', ',');
   const KEY = 'rp-cart';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
-  const save = (c) => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* privémodus */ } };
+  const save = (c) => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* privémodus */ } document.dispatchEvent(new Event('rp-cart')); };
   const cartOf = () => { const c = load(); return c && Array.isArray(c.items) ? c : { items: [], install: false, code: '' }; };
   const splitNames = (t) => String(t || '').split(/[\n,;]+/).map((n) => n.trim()).filter(Boolean);
   const unitLabel = (p) => (p.unit && p.unit !== '1 stuk' ? p.unit : '');
