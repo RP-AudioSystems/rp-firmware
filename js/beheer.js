@@ -415,7 +415,9 @@
     // betalen: staat Mollie op live of nog op test?
     fetch(API + '/health').then((r) => r.json()).then((h) => {
       const t = !h.mollie ? 'Betalen: Mollie is nog niet ingesteld' : h.test ? 'Betalen: Mollie staat in testmodus (test_-sleutel)' : 'Betalen: Mollie staat live';
-      st.prepend(el('p', 'stat ' + (h.mollie && !h.test ? 'in' : 'warn'), '● ' + t));
+      const p = el('p', 'stat ' + (h.mollie && !h.test ? 'in' : 'warn'), '● ' + t); p.id = 'st-mollie';
+      const old = document.getElementById('st-mollie'); if (old) old.remove();
+      st.prepend(p);
     }).catch(() => {});
     // omzet per maand (laatste 6)
     const bars = $('bars');
