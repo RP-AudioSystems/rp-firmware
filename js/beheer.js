@@ -412,6 +412,11 @@
       [true, num(E.shop.freeFrom) > 0 ? `Gratis verzending vanaf ${euro(num(E.shop.freeFrom))}` : 'Geen gratis verzending'],
       [true, act ? `${act} actieve kortingscode${act === 1 ? '' : 's'}` : 'Geen actieve kortingscodes'],
     ]) st.append(el('p', 'stat ' + (ok ? 'in' : 'warn'), '● ' + t));
+    // betalen: staat Mollie op live of nog op test?
+    fetch(API + '/health').then((r) => r.json()).then((h) => {
+      const t = !h.mollie ? 'Betalen: Mollie is nog niet ingesteld' : h.test ? 'Betalen: Mollie staat in testmodus (test_-sleutel)' : 'Betalen: Mollie staat live';
+      st.prepend(el('p', 'stat ' + (h.mollie && !h.test ? 'in' : 'warn'), '● ' + t));
+    }).catch(() => {});
     // omzet per maand (laatste 6)
     const bars = $('bars');
     bars.replaceChildren();
