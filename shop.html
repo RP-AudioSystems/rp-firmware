@@ -66,10 +66,16 @@
           <option value="rec">Aanbevolen</option><option value="price-asc">Prijs laag-hoog</option>
           <option value="price-desc">Prijs hoog-laag</option><option value="name">Naam A-Z</option></select></label>
       </div>
-      <div class="promo" id="promo" hidden>
+      <div class="slider" id="slider" hidden aria-roledescription="carrousel" aria-label="Uitgelicht in de winkel">
+      <div class="track" id="slides">
+      <div class="promo" id="promo" aria-roledescription="dia">
         <div><span class="tag" id="promo-tag">Zelf ontworpen en geprint</span><h2 id="promo-title">Cadeaus met een naam</h2><p class="mut" id="promo-text">Kerstballen, sleutelhangers en plaatskaartjes, speciaal voor jou geprint en verstuurd als brievenbuspakje.</p>
         <a class="btn" id="promo-btn" href="/shop?c=prints">Bekijk de 3D-prints</a></div>
         <img id="promo-img" src="/img/shop/kerstbal-sfeer-boom.jpg" alt="" width="900" height="900">
+      </div>
+      </div>
+      <button type="button" class="sl-nav prev" id="sl-prev" aria-label="Vorige">&#8249;</button><button type="button" class="sl-nav next" id="sl-next" aria-label="Volgende">&#8250;</button>
+      <div class="sl-dots" id="sl-dots"></div>
       </div>
       <h2 class="rowtitle" id="feat-title" hidden>Uitgelicht</h2>
       <div class="pgrid" id="featured" hidden></div>

@@ -255,7 +255,10 @@
       const home = !state.c && !q && !$('f-name').checked && !$('f-sale').checked && !$('f-stock').checked && !maxP;
       const feat = home ? ordered(groups().filter((g) => g.featured)) : [];
       const pr = data.shop.promo;
-      $('promo').hidden = !home || !(pr ? pr.on : data.categories.some((x) => x.id === 'prints'));
+      const promoOn = pr ? pr.on : data.categories.some((x) => x.id === 'prints');
+      $('promo').hidden = !promoOn;
+      // op de startpagina van de winkel geen grote kop: de slider is de opening
+      $('cat-title').classList.toggle('sr-only', home); $('cat-count').hidden = home;
       if (pr) {
         $('promo-tag').textContent = pr.tag || ''; $('promo-tag').hidden = !pr.tag;
         $('promo-title').textContent = pr.title || '';
@@ -264,12 +267,63 @@
         $('promo-btn').href = /^\?/.test(pr.link || '') ? shopUrl(pr.link.slice(1)) : (pr.link || '');
         if (pr.image) $('promo-img').src = img(pr.image);
       }
+      slider(home, promoOn);
       $('feat-title').hidden = $('featured').hidden = !feat.length;
       $('all-title').hidden = !feat.length;
       $('featured').replaceChildren(...feat.map(card));
       $('grid').replaceChildren(...list.map(card));
       $('empty').hidden = list.length > 0;
     };
+    // slider bovenaan de winkel: eerst de banner uit beheer, daarna elk product
+    let sl = null;
+    function slider(show, promoOn) {
+      $('slider').hidden = !show;
+      if (!show) { if (sl) sl.stop(); return; }
+      if (sl) { sl.start(); return; }
+      const track = $('slides');
+      [...track.querySelectorAll('.pslide')].forEach((x) => x.remove());
+      for (const g of ordered(groups())) {
+        const s = el('div', 'promo pslide'); s.setAttribute('aria-roledescription', 'dia');
+        const t = el('div');
+        const cat = catById(g.category);
+        t.append(el('span', 'tag', g.badge || (cat ? cat.name : 'RP Products')), el('h2', '', g.title), el('p', 'mut', g.short));
+        const min = minPrice(g.id), many = skusOf(g.id).filter((p) => p.price > 0).length > 1;
+        if (min > 0) t.append(el('p', 'slprice', (many ? 'vanaf ' : '') + euro(min)));
+        const a = el('a', 'btn', 'Bekijk product'); a.href = productUrl(g.id);
+        t.append(a);
+        const im = el('img'); im.src = img(g.images[0]); im.alt = g.title; im.loading = 'lazy'; im.width = 900; im.height = 900;
+        s.append(t, im); track.append(s);
+      }
+      const slides = () => [...track.children].filter((x) => !x.hidden);
+      let i = 0, timer = 0;
+      const dots = $('sl-dots');
+      const go = (n, user) => {
+        const all = slides(); if (!all.length) return;
+        i = (n + all.length) % all.length;
+        track.style.transform = `translateX(${-i * 100}%)`;
+        all.forEach((x, k) => { x.setAttribute('aria-hidden', String(k !== i)); x.querySelectorAll('a').forEach((a) => { a.tabIndex = k === i ? 0 : -1; }); });
+        [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+        if (user) restart();
+      };
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stop = () => { clearInterval(timer); timer = 0; };
+      const restart = () => { stop(); if (!reduce && slides().length > 1) timer = setInterval(() => go(i + 1), 6000); };
+      dots.replaceChildren(...slides().map((_, k) => { const d = el('button'); d.type = 'button'; d.setAttribute('aria-label', `Dia ${k + 1}`); d.addEventListener('click', () => go(k, true)); return d; }));
+      $('sl-prev').addEventListener('click', () => go(i - 1, true));
+      $('sl-next').addEventListener('click', () => go(i + 1, true));
+      const box = $('slider');
+      box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', restart);
+      box.addEventListener('focusin', stop); box.addEventListener('focusout', restart);
+      // vegen op de telefoon
+      let x0 = null;
+      box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; stop(); }, { passive: true });
+      box.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1), true); else restart(); });
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : restart()));
+      const multi = slides().length > 1;
+      $('sl-prev').hidden = $('sl-next').hidden = dots.hidden = !multi;
+      sl = { start: restart, stop };
+      go(0); restart();
+    }
     $('search').addEventListener('submit', (e) => { e.preventDefault(); state.q = $('q').value.trim(); state.c = ''; render(); });
     $('q').addEventListener('input', () => { state.q = $('q').value.trim(); render(); });
     $('sort').addEventListener('change', () => { state.sort = $('sort').value; render(); });
