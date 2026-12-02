@@ -338,7 +338,9 @@
     saveNote.addEventListener('click', async () => { try { await call({ ref: o.ref, note: note.value }, '/api/admin/order'); o.note = note.value; saveNote.hidden = true; } catch (e) { alert(e.message); } });
     const done = el('button', 'btn alt', o.done ? 'Weer openzetten' : 'Afgehandeld'); done.type = 'button';
     done.addEventListener('click', async () => { try { await call({ ref: o.ref, done: !o.done }, '/api/admin/order'); await loadOrders(); } catch (e) { alert(e.message); } });
-    foot.append(note, saveNote, done);
+    const del = el('button', 'btn alt', 'Verwijderen'); del.type = 'button';
+    del.addEventListener('click', async () => { if (!confirm(`Bestelling ${o.ref} verwijderen? Testbestellingen verdwijnen helemaal; een echte betaling pas na volledige terugbetaling (factuur blijft bewaard).`)) return; try { await call({ ref: o.ref, remove: true }, '/api/admin/order'); await loadOrders(); } catch (e) { alert(e.message); } });
+    foot.append(note, saveNote, done, del);
     c.append(foot);
     if (o.withdrawn) c.append(el('p', 'small warn', `Herroepen op ${when(o.withdrawn)}. Terugbetalen gaat in Mollie: Betalingen, de betaling openen, Terugbetalen.`));
     return c;
