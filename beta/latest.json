@@ -1,8 +1,8 @@
 {
-  "version": "0.8.1",
-  "url": "https://rpproducts.nl/bins/schermschakelaar-0.8.1.bin",
-  "notes": "Publish test",
-  "date": "2026-11-29",
-  "size": 1457344,
-  "sha256": "7606b14bcf91bc5adbd538bca9ab5c1f1dc6559a38bb58724ad47c6480f17da3"
+  "version": "1.3.0",
+  "url": "https://rpproducts.nl/bins/schermschakelaar-1.3.0.bin",
+  "notes": "Nachtstand, weer en afvalwijzer met je postcode, Philips Hue, IKEA, Shelly en WiZ",
+  "date": "2026-12-04",
+  "size": 1622928,
+  "sha256": "51f33335d10330d2ca84940bba2beac5d281c576647bb1916b87a961bde7d45b"
 }
