@@ -1,8 +1,8 @@
 {
-  "version": "1.3.1",
-  "url": "https://rpproducts.nl/bins/schermschakelaar-1.3.1.bin",
-  "notes": "Kleuren ScreenKey standaard goed (inverteren), één-knop-modus",
-  "date": "2026-12-04",
-  "size": 1623600,
-  "sha256": "14a612e04072692eece2e6ab6f7e4f80308c653323f9cc86246ef341e66e27f1"
+  "version": "1.4.0",
+  "url": "https://rpproducts.nl/bins/schermschakelaar-1.4.0.bin",
+  "notes": "Menu: links/rechts bladeren, midden openen, vasthouden terug. Dubbelklik dimmen/feller = 10%/100%. Albumhoes via extra geheugen.",
+  "date": "2026-12-06",
+  "size": 1627904,
+  "sha256": "4022f9b8096b69e875269990cc353a228959c91b4307436f8466ecb8faf4fac7"
 }
