@@ -1,8 +1,8 @@
 {
-  "version": "1.4.0",
-  "url": "https://rpproducts.nl/bins/schermschakelaar-1.4.0.bin",
-  "notes": "Menu: links/rechts bladeren, midden openen, vasthouden terug. Dubbelklik dimmen/feller = 10%/100%. Albumhoes via extra geheugen.",
+  "version": "1.4.2",
+  "url": "https://rpproducts.nl/bins/schermschakelaar-1.4.2.bin",
+  "notes": "Instelscherm met QR-code naar de app, muziek Vorige/Volgende, thermostaat kiezen in de app.",
   "date": "2026-12-06",
-  "size": 1627904,
-  "sha256": "4022f9b8096b69e875269990cc353a228959c91b4307436f8466ecb8faf4fac7"
+  "size": 1635504,
+  "sha256": "b557d7ca5225263636350456875d26680fa4c0eb72fe8190a7ed9c2ff1645b59"
 }
