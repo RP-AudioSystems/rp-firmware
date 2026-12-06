@@ -1,8 +1,8 @@
 {
-  "version": "1.4.2",
-  "url": "https://rpproducts.nl/bins/schermschakelaar-1.4.2.bin",
-  "notes": "Instelscherm met QR-code naar de app, muziek Vorige/Volgende, thermostaat kiezen in de app.",
+  "version": "1.5.0",
+  "url": "https://rpproducts.nl/bins/schermschakelaar-1.5.0.bin",
+  "notes": "Elektrische auto (elk merk via Home Assistant): toets met batterij en klimaat aan/uit, menu-onderdeel Auto.",
   "date": "2026-12-06",
-  "size": 1635504,
-  "sha256": "b557d7ca5225263636350456875d26680fa4c0eb72fe8190a7ed9c2ff1645b59"
+  "size": 1643392,
+  "sha256": "13351a680fe7d84c005a9a67d91937ceef39e9ed0101e7a57ade77b0abf255ab"
 }
