@@ -1,8 +1,8 @@
 {
-  "version": "1.5.0",
-  "url": "https://rpproducts.nl/bins/schermschakelaar-1.5.0.bin",
-  "notes": "Elektrische auto (elk merk via Home Assistant): toets met batterij en klimaat aan/uit, menu-onderdeel Auto.",
-  "date": "2026-12-06",
-  "size": 1643392,
-  "sha256": "13351a680fe7d84c005a9a67d91937ceef39e9ed0101e7a57ade77b0abf255ab"
+  "version": "1.7.0",
+  "url": "https://rpproducts.nl/bins/schermschakelaar-1.7.0.bin",
+  "notes": "Nieuwe stijl Tegel met levende iconen en albumhoes; menu zelf samenstellen en slim openen; afvalmelding vraagt afvinken of menu.",
+  "date": "2026-12-08",
+  "size": 1648272,
+  "sha256": "98988618bc82c253e93975f7304cf407f847bbb569fd37282fe76b69c9bac1da"
 }
