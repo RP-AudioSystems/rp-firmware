@@ -7,6 +7,7 @@
 */
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(../fonts/poppins-regular.woff) format("woff")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(../fonts/poppins-medium.woff) format("woff")}
+@font-face{font-family:Michroma;font-weight:400;font-display:swap;src:url(../fonts/Michroma-Regular.ttf) format("truetype")}
 @font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(../fonts/poppins-bold.woff) format("woff")}
 
 :root{color-scheme:light dark;
@@ -626,3 +627,9 @@ footer .wrap.fnote{display:block;font-size:12px;color:#8b939d;opacity:.6;padding
 .playbtn small{font-size:11px;font-weight:400;opacity:.85}
 #page-table td.mv{white-space:nowrap;width:1%}#page-table td.mv .iconbtn{width:30px;height:30px;margin-right:4px}
 #page-table tr.sep td{padding-top:18px;font-style:italic}
+
+/* woordmerk: RP-logo + "Products" in Michroma, de huisletter van app en verpakking */
+.wm{font-family:Michroma,Poppins,sans-serif;font-weight:400;letter-spacing:.14em;font-size:15px}
+.brand .wm{font-size:14px}
+footer .fbrand{display:flex;align-items:center;gap:10px;margin-bottom:8px}footer .fbrand img{height:30px;width:auto}footer .fbrand .wm{color:#fff;font-size:15px}
+footer .motto{color:var(--cyan);font-weight:500;margin:0 0 10px}
