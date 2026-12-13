@@ -1,8 +1,8 @@
 {
-  "version": "1.7.0",
-  "url": "https://rpproducts.nl/bins/schermschakelaar-1.7.0.bin",
-  "notes": "Nieuwe stijl Tegel met levende iconen en albumhoes; menu zelf samenstellen en slim openen; afvalmelding vraagt afvinken of menu.",
-  "date": "2026-12-08",
-  "size": 1648272,
-  "sha256": "98988618bc82c253e93975f7304cf407f847bbb569fd37282fe76b69c9bac1da"
+  "version": "1.8.0",
+  "url": "https://rpproducts.nl/bins/schermschakelaar-1.8.0.bin",
+  "notes": "Nieuw: schermen uit 's nachts. Kies in de app een tijdvak (bijv. 00:00–06:00); de eerste druk zet de schermen even aan zonder iets te schakelen.",
+  "date": "2026-12-13",
+  "size": 1648800,
+  "sha256": "7e2e6006fc1fb40d2635fe0d87a1d69e603df448baea58f1b634437290d27949"
 }
