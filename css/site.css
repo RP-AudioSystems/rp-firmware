@@ -633,3 +633,29 @@ footer .wrap.fnote{display:block;font-size:12px;color:#8b939d;opacity:.6;padding
 .brand .wm{font-size:14px}
 footer .fbrand{display:flex;align-items:center;gap:10px;margin-bottom:8px}footer .fbrand img{height:30px;width:auto}footer .fbrand .wm{color:#fff;font-size:15px}
 footer .motto{color:var(--cyan);font-weight:500;margin:0 0 10px}
+
+/* RP Slim: productfoto's en kleuren */
+.shot{width:100%;height:auto;border-radius:22px;background:var(--soft)}
+.kleuren{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.kleuren figure{margin:0}.kleuren figcaption{text-align:center;margin-top:8px;font-weight:500}
+@media(max-width:600px){.kleuren{grid-template-columns:1fr 1fr}}
+.pvideo.square video{aspect-ratio:1;max-width:720px;margin:0 auto}
+@media(max-width:600px){.pvideo.square video{aspect-ratio:1}}
+/* fotogalerij (swipen) */
+.galerij{position:relative}
+.galerij .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px;background:var(--soft)}
+.galerij .strip::-webkit-scrollbar{display:none}
+.galerij figure{flex:0 0 100%;margin:0;scroll-snap-align:center;position:relative}
+.galerij figure img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+.galerij figcaption{position:absolute;left:14px;bottom:12px;background:rgba(255,255,255,.88);color:#16171a;font-size:13px;font-weight:500;border-radius:99px;padding:3px 11px}
+.galerij .prev,.galerij .next{position:absolute;top:calc(50% - 22px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#16171a;font-size:22px;line-height:44px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.galerij .prev{left:10px}.galerij .next{right:10px}
+.galerij .dots{display:flex;justify-content:center;gap:7px;margin-top:12px}
+.galerij .dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line,#ccc);cursor:pointer}
+.galerij .dots button[aria-current=true]{background:var(--amber);width:22px;border-radius:99px}
+.galerij .kleurkeuze{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.galerij .kleurkeuze button{display:flex;align-items:center;gap:7px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:99px;padding:5px 13px 5px 7px;font:inherit;font-size:14px;cursor:pointer}
+.galerij .kleurkeuze button[aria-pressed=true]{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.galerij .kleurkeuze i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.patent{display:inline-block;border:1px solid currentColor;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.galerij .k-wit{background:#ecebe7}.galerij .k-zwart{background:#141416}.galerij .k-zand{background:#c9b494}

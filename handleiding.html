@@ -22,14 +22,14 @@
   <div class="tools"><a class="shopbtn" href="/shop" data-page="shop" hidden aria-label="Shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.8l2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span>Shop</span><b class="cnt" hidden></b></a>
   <button type="button" id="menu" class="menubtn" hidden aria-expanded="false" aria-controls="hoofdmenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
   <button type="button" id="theme" class="themebtn" hidden title="Licht of donker"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button></div>
-  <nav aria-label="Hoofdmenu" id="hoofdmenu"><a href="/" data-page="index">Home</a><a href="/schermschakelaar" data-page="schermschakelaar">Schermschakelaar</a><a href="/smart-home" data-page="smart-home">Smart home</a><a href="/handleiding" data-page="handleiding" aria-current=page>Handleiding</a><a href="/car-audio" data-page="car-audio">Car audio</a><a href="/support" data-page="support">Hulp</a><a href="/contact" data-page="contact">Contact</a><a href="/shop" data-page="shop" hidden>Shop</a></nav>
+  <nav aria-label="Hoofdmenu" id="hoofdmenu"><a href="/" data-page="index">Home</a><a href="/schermschakelaar" data-page="schermschakelaar">Schermschakelaar</a><a href="/rp-bus" data-page="rp-bus">RP Bus</a><a href="/smart-home" data-page="smart-home">Smart home</a><a href="/handleiding" data-page="handleiding" aria-current=page>Handleiding</a><a href="/car-audio" data-page="car-audio">Car audio</a><a href="/support" data-page="support">Hulp</a><a href="/contact" data-page="contact">Contact</a><a href="/shop" data-page="shop" hidden>Shop</a></nav>
 </div></header>
 <main>
 
 <section class="band"><div class="wrap">
   <span class="tag">Handleiding</span>
   <h1>Handleiding Schermschakelaar</h1>
-  <p class="mut lead">Alles over aansluiten, instellen en dagelijks gebruik. Geldt voor de Schermschakelaar met software vanaf versie 0.7.</p>
+  <p class="mut lead">Alles over aansluiten, instellen en dagelijks gebruik. Geldt voor de Schermschakelaar op de RP Bus, met software vanaf versie 1.8.</p>
 </div></section>
 
 <section class="band soft manual-band"><div class="wrap manual">
@@ -38,10 +38,10 @@
 
   <h2 id="veiligheid">1. Veiligheid</h2>
   <ul class="check">
-    <li>De schakelaar werkt op 230 V. Laat hem <b>altijd aansluiten door een bevoegd installateur</b>.</li>
+    <li>De RP Bus backplate werkt op 230 V. Laat hem <b>altijd aansluiten door een bevoegd installateur</b>. De voorkant mag je er zelf op klikken en eraf halen; daarin zit alleen veilige 5 V.</li>
     <li>Zet vóór het aansluiten of verwijderen de groep in de meterkast uit.</li>
     <li>Alleen voor gebruik binnenshuis, in een droge ruimte. Niet in de badkamer bij bad of douche.</li>
-    <li>Maak de schakelaar niet open en houd hem uit de buurt van water. Schoonmaken met een droge of licht vochtige doek.</li>
+    <li>Maak de kuip van de backplate niet open en houd de schakelaar uit de buurt van water. Schoonmaken met een droge of licht vochtige doek.</li>
   </ul>
 
   <h2 id="overzicht">2. Overzicht</h2>
@@ -53,11 +53,15 @@
   <p class="mt">Wat elke toets doet, kies je zelf in de app. Een toets kan ook een andere lamp, een stekker, een scène of een script bedienen.</p>
 
   <h2 id="aansluiten">3. Aansluiten</h2>
+  <p>De Schermschakelaar bestaat uit twee delen: de <b>RP Bus backplate</b> met de voeding (gaat in de inbouwdoos) en de <b>voorkant</b> met de toetsen (klik je erop).</p>
   <ol class="steps">
     <li><b>Stroom uit</b>Zet de groep in de meterkast uit en controleer of de draden spanningsloos zijn.</li>
-    <li><b>Aansluiten</b>De installateur sluit de schakelaar aan in een inbouwdoos met fase en nul-draad, en schroeft de grondplaat vast.</li>
+    <li><b>Draden aansluiten</b>Druk fase (L) en nul (N) in de WAGO-klem achterop de backplate: hendel omhoog, draad erin, hendel dicht. Draad tot 4 mm²; de striplengte staat op de klem.</li>
+    <li><b>Backplate vastschroeven</b>Duw de kuip in de inbouwdoos en schroef de backplate vast met de twee meegeleverde verzonken schroeven, links en rechts of boven en onder. De schroefkoppen moeten helemaal verzonken zijn.</li>
+    <li><b>Voorkant erop klikken</b>Houd de voorkant recht, met de toetsen horizontaal, en druk hem op de backplate tot hij aan beide kanten klikt. De RP Bus-connector vindt vanzelf zijn plek.</li>
     <li><b>Stroom aan</b>Zet de groep weer aan. De schermpjes gaan aan en de schakelaar vraagt om instellen via de app.</li>
   </ol>
+  <p><b>Voorkant eraf halen:</b> steek een kleine platte schroevendraaier in het sleufje onderaan en wip de voorkant los. Dat kan veilig onder spanning: achter de voorkant zit alleen 5 V.</p>
 
   <h2 id="instellen">4. Eerste keer instellen</h2>
   <p>Je hebt nodig: een Android-telefoon met Bluetooth, de app <b>RP Products</b>, de naam en het wachtwoord van je wifi (2,4 GHz) en, als je Home Assistant gebruikt, je gewone Home Assistant-inlog. Meer niet.</p>
@@ -155,7 +159,9 @@
     <tr><td>Toetsen</td><td>3 displaytoetsen met kleurenscherm</td></tr>
     <tr><td>Draadloos</td><td>Wifi 2,4 GHz, Bluetooth Low Energy</td></tr>
     <tr><td>Smart home</td><td>Rechtstreeks met Home Assistant; MQTT als optie</td></tr>
-    <tr><td>Montage</td><td>Inbouwdoos met fase en nul-draad (230 V)</td></tr>
+    <tr><td>Montage</td><td>RP Bus backplate in een standaard inbouwdoos (Ø 60 mm, minimaal 40 mm diep) met fase en nul-draad (230 V)</td></tr>
+    <tr><td>Afmetingen</td><td>86 × 86 mm, 15,7 mm op de muur</td></tr>
+    <tr><td>Kleuren</td><td>Wit, zwart en zand</td></tr>
     <tr><td>Gebruik</td><td>Binnenshuis, in een droge ruimte</td></tr>
     <tr><td>App</td><td>RP Products voor Android</td></tr>
   </table>
