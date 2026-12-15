@@ -33,7 +33,7 @@
 </div></section>
 
 <section class="band soft manual-band"><div class="wrap manual">
-  <nav class="mtoc" aria-label="Inhoud van de handleiding"><b>Inhoud</b><a href="#veiligheid">Veiligheid</a><a href="#overzicht">Overzicht</a><a href="#aansluiten">Aansluiten</a><a href="#instellen">Eerste keer instellen</a><a href="#bediening">Bediening</a><a href="#menu">Het menu</a><a href="#screensaver">Screensaver</a><a href="#afval">Afvalwijzer</a><a href="#muziek">Muziek</a><a href="#kinderslot">Kinderslot</a><a href="#homeassistant">Home Assistant</a><a href="#updates">Updates</a><a href="#koppelstand">Koppelstand</a><a href="#resetten">Resetten</a><a href="#problemen">Problemen oplossen</a><a href="#specificaties">Technische gegevens</a></nav>
+  <nav class="mtoc" aria-label="Inhoud van de handleiding"><b>Inhoud</b><a href="#veiligheid">Veiligheid</a><a href="#overzicht">Overzicht</a><a href="#aansluiten">Aansluiten</a><a href="#instellen">Eerste keer instellen</a><a href="#bediening">Bediening</a><a href="#menu">Het menu</a><a href="#screensaver">Screensaver</a><a href="#nacht">Schermen uit 's nachts</a><a href="#afval">Afvalwijzer</a><a href="#muziek">Muziek</a><a href="#kinderslot">Kinderslot</a><a href="#homeassistant">Home Assistant</a><a href="#updates">Updates</a><a href="#koppelstand">Koppelstand</a><a href="#resetten">Resetten</a><a href="#voorkant">Voorkant wisselen</a><a href="#problemen">Problemen oplossen</a><a href="#specificaties">Technische gegevens</a></nav>
   <article class="legal">
 
   <h2 id="veiligheid">1. Veiligheid</h2>
@@ -45,7 +45,8 @@
   </ul>
 
   <h2 id="overzicht">2. Overzicht</h2>
-  <p>De Schermschakelaar heeft <b>drie toetsen</b>, elk met een eigen schermpje. Het schermpje laat zien wat de toets doet: een icoon, een kleur en een korte tekst.</p>
+  <p>De Schermschakelaar bestaat uit twee delen. De <b>RP Bus backplate</b> zit vast in de inbouwdoos en bevat de voeding; de 230 V zit daar in een dichte kuip. De <b>voorkant</b> klikt erop en krijgt via de RP Bus-connector alleen veilige 5 V. Alles van de schakelaar zelf, de toetsen, de schermpjes en de wifi-chip, zit samen op één print in de voorkant.</p>
+  <p>De voorkant heeft <b>drie toetsen</b>, elk met een eigen schermpje. Het schermpje laat zien wat de toets doet: een icoon, een kleur en een korte tekst.</p>
   <table><tr><th>Toets</th><th>Standaard</th></tr>
     <tr><td>Links</td><td>Zachter (dimmen)</td></tr>
     <tr><td>Midden</td><td>Lamp aan/uit. Vasthouden opent het menu.</td></tr>
@@ -99,10 +100,19 @@
   <p>Na 5 minuten zonder bediening toont de schakelaar de screensaver: links het weer en de buitentemperatuur, in het midden de klok (analoog of digitaal) en rechts de temperatuur binnen. De schermpjes worden dan ook wat minder fel. Druk op een willekeurige toets om hem te wekken; die eerste druk doet verder niets.</p>
   <p>In de app stel je in na hoeveel minuten de screensaver komt, welke klok je wilt en of een bewegingssensor uit Home Assistant de schakelaar mag wekken.</p>
 
-  <h2 id="afval">8. Afvalwijzer</h2>
+  <h2 id="nacht">8. Schermen uit 's nachts</h2>
+  <p>Wil je 's nachts helemaal geen licht van de schakelaar, bijvoorbeeld in de slaapkamer of op de overloop? Zet in de app bij je schakelaar <i>Schermen uit 's nachts</i> aan en kies het tijdvak, bijvoorbeeld van 00:00 tot 06:00.</p>
+  <ul class="check">
+    <li>In dat tijdvak gaan alle schermpjes uit.</li>
+    <li>De <b>eerste druk</b> op een toets zet alleen de schermpjes aan; er wordt nog niets geschakeld. Daarna werken de toetsen gewoon.</li>
+    <li>Hoe lang de schermpjes dan aan blijven, kies je zelf: 10, 20, 30 of 60 seconden. Daarna gaan ze weer uit.</li>
+  </ul>
+  <p>Hiervoor heb je software vanaf versie 1.8 nodig.</p>
+
+  <h2 id="afval">9. Afvalwijzer</h2>
   <p>Hiervoor heb je de gratis integratie <b>Afvalwijzer</b> in Home Assistant nodig (te installeren via HACS); die maakt de afvalsensoren voor bijna alle gemeenten. Koppel daarna in de app de afvalsensoren uit Home Assistant. De avond vóór ophalen zie je dan een bakje in de kleur van de container. Heb je hem aan de straat gezet? <b>Houd de middelste toets vast</b> en de melding is afgevinkt. In het menu onder <i>Afval</i> zie je wat er vandaag en morgen wordt opgehaald.</p>
 
-  <h2 id="muziek">9. Muziek</h2>
+  <h2 id="muziek">10. Muziek</h2>
   <p>Kies in de app bij je schakelaar onder Functies → <i>Muziek</i> een speler uit Home Assistant, bijvoorbeeld Spotify, Sonos of een Google-speaker. Speelt er muziek, dan verschijnt vanzelf de muziekpagina:</p>
   <ul class="check">
     <li><b>Links</b>: vorige nummer, met de artiest eronder.</li>
@@ -112,10 +122,10 @@
   </ul>
   <p>Wil je de muziekpagina niet vanzelf zien? Zet in de app <i>Vanzelf tonen</i> uit; je opent hem dan via het menu. Spotify bedienen kan alleen met Spotify Premium.</p>
 
-  <h2 id="kinderslot">10. Kinderslot</h2>
+  <h2 id="kinderslot">11. Kinderslot</h2>
   <p>Houd de <b>linker en rechter toets samen 3 seconden</b> vast. Je ziet <i>Slot aan</i> en de toetsen doen niets meer; bij een druk verschijnt <i>Kinderslot</i>. Nog een keer 3 seconden zet het slot weer uit. Je kunt het slot ook in de app aan- en uitzetten.</p>
 
-  <h2 id="homeassistant">11. Home Assistant</h2>
+  <h2 id="homeassistant">12. Home Assistant</h2>
   <p>De schakelaar praat <b>rechtstreeks</b> met Home Assistant, binnen je eigen netwerk. Je hoeft in Home Assistant niets te installeren of in te stellen.</p>
   <ol class="steps">
     <li><b>Inloggen in de app</b>Bij het instellen (of later via Instellingen → Home Assistant) zoekt de app Home Assistant in je netwerk. Je logt in met je gewone account.</li>
@@ -125,7 +135,7 @@
   <p class="mt"><b>Eigen automatiseringen:</b> elke toetsdruk komt als gebeurtenis <code>schermschakelaar_toets</code> in Home Assistant binnen, met de naam van de schakelaar, de toets (links, midden of rechts) en het type (press of long_press). Kies in een automatisering de trigger <i>Handmatige gebeurtenis</i> met dat type.</p>
   <p><b>Geavanceerd: MQTT.</b> Gebruik je openHAB of Domoticz, of wil je liever MQTT? Kies dan in de wizard of bij <i>Wi-Fi en verbinding</i> voor MQTT. De toetsen en de status gaan dan als gewone MQTT-berichten over je netwerk; voor Home Assistant via MQTT staat de benodigde automatisering in de technische documentatie.</p>
 
-  <h2 id="updates">12. Updates</h2>
+  <h2 id="updates">13. Updates</h2>
   <p>De schakelaar kijkt zelf regelmatig of er nieuwe software is. Staat er een update klaar, dan zie je een <b>paars pijltje</b> op het linkerscherm, een melding in de app en, als je dat hebt toegestaan, een melding op je telefoon.</p>
   <ul class="check">
     <li><b>Met de app</b>: open je schakelaar en tik op <i>Bijwerken</i>. Blijf in de buurt van de schakelaar; de app volgt de update via Bluetooth en waarschuwt als het signaal zwak is.</li>
@@ -133,17 +143,26 @@
   </ul>
   <p>Tijdens het bijwerken start de schakelaar opnieuw op. Na afloop volgt een klein feestje op de schermen. Haal tijdens een update de stroom er niet af.</p>
 
-  <h2 id="koppelstand">13. Koppelstand</h2>
+  <h2 id="koppelstand">14. Koppelstand</h2>
   <p>Wil je de schakelaar (opnieuw) met de app verbinden, bijvoorbeeld met een nieuwe telefoon? <b>Houd de middelste toets 5 seconden</b> vast tot je <i>Koppelen</i> ziet. De schakelaar is dan 3 minuten zichtbaar voor de app.</p>
 
-  <h2 id="resetten">14. Resetten</h2>
+  <h2 id="resetten">15. Resetten</h2>
   <ul class="check">
     <li><b>Met de app</b>: open je schakelaar → <i>Verwijderen of resetten</i> → <i>Resetten en verwijderen</i>. De schakelaar wordt gewist en uit de app gehaald.</li>
     <li><b>Op de schakelaar</b>: houd <b>alle drie de toetsen 10 seconden</b> vast. Het scherm telt af; eerder loslaten annuleert.</li>
   </ul>
   <p>Na een reset zijn wifi, toetsen en koppelingen gewist en is de schakelaar klaar om opnieuw in te stellen, of voor een nieuwe eigenaar.</p>
 
-  <h2 id="problemen">15. Problemen oplossen</h2>
+  <h2 id="voorkant">16. Voorkant wisselen</h2>
+  <p>De backplate blijft in de muur; de voorkant kun je zelf wisselen, bijvoorbeeld voor een andere kleur of later voor een ander model op de RP Bus.</p>
+  <ol class="steps">
+    <li><b>Eraf halen</b>Steek een kleine platte schroevendraaier in het sleufje onderaan de voorkant en wip hem voorzichtig los.</li>
+    <li><b>Erop klikken</b>Houd de nieuwe voorkant recht, met de toetsen horizontaal, en druk hem aan tot hij aan beide kanten klikt.</li>
+    <li><b>Instellen</b>Een nieuwe voorkant stel je in met de app, net als de <a href="#instellen">eerste keer</a>. Zet je dezelfde voorkant terug, dan werkt hij meteen weer.</li>
+  </ol>
+  <p>Achter de voorkant zit alleen 5 V; de groep hoeft hiervoor niet uit. Maak de kuip van de backplate nooit open.</p>
+
+  <h2 id="problemen">17. Problemen oplossen</h2>
   <table><tr><th>Je ziet</th><th>Betekenis</th><th>Oplossing</th></tr>
     <tr><td>Instellen via de app</td><td>De schakelaar is nog niet ingesteld.</td><td>Volg <a href="#instellen">Eerste keer instellen</a>.</td></tr>
     <tr><td>Geen Wi-Fi</td><td>Geen verbinding met je wifi.</td><td>Controleer of je router aan staat en of het een 2,4 GHz-netwerk is. Pas zo nodig het wachtwoord aan in de app.</td></tr>
@@ -154,12 +173,14 @@
     <tr><td>App vindt schakelaar niet</td><td>Niet in koppelstand of te ver weg.</td><td>Middelste toets 5 s vasthouden en dichterbij gaan staan.</td></tr></table>
   <p class="mt">Kom je er niet uit? Kijk bij <a href="/support">Hulp &amp; vragen</a> of mail naar <a href="mailto:info@rpproducts.nl">info@rpproducts.nl</a>.</p>
 
-  <h2 id="specificaties">16. Technische gegevens</h2>
+  <h2 id="specificaties">18. Technische gegevens</h2>
   <table>
     <tr><td>Toetsen</td><td>3 displaytoetsen met kleurenscherm</td></tr>
     <tr><td>Draadloos</td><td>Wifi 2,4 GHz, Bluetooth Low Energy</td></tr>
     <tr><td>Smart home</td><td>Rechtstreeks met Home Assistant; MQTT als optie</td></tr>
     <tr><td>Montage</td><td>RP Bus backplate in een standaard inbouwdoos (Ø 60 mm, minimaal 40 mm diep) met fase en nul-draad (230 V)</td></tr>
+    <tr><td>Voeding</td><td>230 V AC naar 5 V in de RP Bus backplate, maximaal 3 W, versterkt geïsoleerd</td></tr>
+    <tr><td>Aansluiten</td><td>WAGO-hendelklem voor fase en nul, draad tot 4 mm²</td></tr>
     <tr><td>Afmetingen</td><td>86 × 86 mm, 15,7 mm op de muur</td></tr>
     <tr><td>Kleuren</td><td>Wit, zwart en zand</td></tr>
     <tr><td>Gebruik</td><td>Binnenshuis, in een droge ruimte</td></tr>
