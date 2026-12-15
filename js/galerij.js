@@ -26,3 +26,12 @@
     }));
   });
 })();
+// Animaties die als GIF doorlopen (stil, herhalend). Wie minder beweging wil, krijgt ze stilstaand met knoppen.
+(() => {
+  const rustig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('video.lus').forEach((v) => {
+    if (rustig) { v.pause(); v.removeAttribute('autoplay'); v.controls = true; return; }
+    v.muted = true;
+    const p = v.play(); if (p) p.catch(() => {});   // sommige browsers starten pas na een tik
+  });
+})();
