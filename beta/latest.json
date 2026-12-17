@@ -1,8 +1,8 @@
 {
-  "version": "1.8.0",
-  "url": "https://rpproducts.nl/bins/schermschakelaar-1.8.0.bin",
-  "notes": "Nieuw: schermen uit 's nachts. Kies in de app een tijdvak (bijv. 00:00–06:00); de eerste druk zet de schermen even aan zonder iets te schakelen.",
-  "date": "2026-12-13",
-  "size": 1648800,
-  "sha256": "7e2e6006fc1fb40d2635fe0d87a1d69e603df448baea58f1b634437290d27949"
+  "version": "1.8.1",
+  "url": "https://rpproducts.nl/bins/schermschakelaar-1.8.1.bin",
+  "notes": "Wifi herstelt zich nu vanzelf als de verbinding hapert (geen herstart meer nodig). Schakelaar wordt minder warm.",
+  "date": "2026-12-17",
+  "size": 1649632,
+  "sha256": "57339645338533286f0d957fac86745c5c2dd25696524b9c573adc6a8cf7dfc3"
 }
