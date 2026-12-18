@@ -1,8 +1,8 @@
 {
-  "version": "1.8.2",
-  "url": "https://rpproducts.nl/bins/schermschakelaar-1.8.2.bin",
-  "notes": "Wifi herstelt zich vanzelf als de verbinding hapert. Slimmere processorsnelheid: vol vermogen als je hem bedient, zuinig in de screensaver. Minder warmte.",
-  "date": "2026-12-17",
-  "size": 1649936,
-  "sha256": "3dd91aa43d4831f3c8ab5a21e1096ec417eead4ce4288061c7ed4efd269a1d6d"
+  "version": "1.9.0",
+  "url": "https://rpproducts.nl/bins/schermschakelaar-1.9.0.bin",
+  "notes": "Nieuw: instellingen op de schakelaar zelf (menu > Instellingen), meldingen op de schermen, en twee afvalbakken tegelijk als ze op dezelfde dag gaan. Plus: wifi herstelt zich vanzelf en hij wordt minder warm.",
+  "date": "2026-12-18",
+  "size": 1660896,
+  "sha256": "cf826f306c99cc8d91ab95f8cefdfa92182a0787c2ca09ffb636bc168f1f440c"
 }
